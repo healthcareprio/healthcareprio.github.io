@@ -330,3 +330,6 @@ td a { font-weight: 600; word-break: break-word; }
 .t-10-how-it-works-rule-columns table, .t-11-how-it-works-weights table { table-layout: fixed; min-width: 0; }
 .t-10-how-it-works-rule-columns th:nth-child(1) { width: 28%; }
 .t-11-how-it-works-weights th:nth-child(1) { width: 20%; }
+
+.t-37-rules-what-to-write table { table-layout: fixed; min-width: 640px; }
+.t-37-rules-what-to-write th:nth-child(1) { width: 26%; }
