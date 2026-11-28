@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=51">
+  <link rel="stylesheet" href="css/styles.css?v=52">
 </head>
 <body data-page="notes">
 <main id="main">
@@ -187,35 +187,37 @@
           <p>Update the site with what the group agreed, then check every page.<br>
             Each member adds their references to the References page and records their work in the "Who did what" table. The site lives at <code>https://healthcareprio.github.io/</code>.</p>
 
+          <p class="note-line" style="margin-top:16px">Tick a box when the task is done. Ticks are saved in your own browser only, so other members will not see them.</p>
+
           <p style="margin-top:20px"><b>Home page</b></p>
-          <ol>
-            <li>Embed the link for the video.</li>
-            <li>Upload profile head shots for Meet the Team.</li>
-          </ol>
+          <ul class="checklist">
+            <li><label><input type="checkbox"> <span>Embed the link for the video.</span></label></li>
+            <li><label><input type="checkbox"> <span>Upload profile head shots for Meet the Team.</span></label></li>
+          </ul>
 
           <p style="margin-top:20px"><b>How the model works</b></p>
-          <ol>
-            <li>Create the diagram for Overview.</li>
-            <li>Generate the SVG file for the diagram.</li>
-            <li>Update the content for Model-wide assumptions.</li>
-            <li>Update the content for Limitations.</li>
-          </ol>
+          <ul class="checklist">
+            <li><label><input type="checkbox"> <span>Create the diagram for Overview.</span></label></li>
+            <li><label><input type="checkbox"> <span>Generate the SVG file for the diagram.</span></label></li>
+            <li><label><input type="checkbox"> <span>Update the content for Model-wide assumptions.</span></label></li>
+            <li><label><input type="checkbox"> <span>Update the content for Limitations.</span></label></li>
+          </ul>
 
           <p style="margin-top:20px"><b>References</b></p>
-          <ol>
-            <li>Update the Online references, if needed.</li>
-            <li>Update the Declaration of AI Use, if needed.</li>
-            <li>Update the Contributions table.</li>
-          </ol>
+          <ul class="checklist">
+            <li><label><input type="checkbox"> <span>Update the Online references, if needed.</span></label></li>
+            <li><label><input type="checkbox"> <span>Update the Declaration of AI Use, if needed.</span></label></li>
+            <li><label><input type="checkbox"> <span>Update the Contributions table.</span></label></li>
+          </ul>
 
           <p style="margin-top:20px"><b>Review and testing</b></p>
-          <ol>
-            <li>Home page</li>
-            <li>Video in Home page</li>
-            <li>Simulator page</li>
-            <li>How the model works page</li>
-            <li>References page</li>
-          </ol>
+          <ul class="checklist">
+            <li><label><input type="checkbox"> <span>Home page</span></label></li>
+            <li><label><input type="checkbox"> <span>Video in Home page</span></label></li>
+            <li><label><input type="checkbox"> <span>Simulator page</span></label></li>
+            <li><label><input type="checkbox"> <span>How the model works page</span></label></li>
+            <li><label><input type="checkbox"> <span>References page</span></label></li>
+          </ul>
 
         </section>
         
@@ -350,6 +352,23 @@
     window.addEventListener("load", update);
     setTimeout(update, 1500);
     update();
+  })();
+</script>
+<script>
+  /* Checklist ticks are saved in this browser only (localStorage). */
+  (function () {
+    var boxes = document.querySelectorAll(".checklist input[type=checkbox]");
+    var KEY = "notes-checklist";
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+    Array.prototype.forEach.call(boxes, function (box) {
+      var id = box.parentNode.textContent.replace(/\s+/g, " ").trim();
+      box.checked = !!saved[id];
+      box.addEventListener("change", function () {
+        saved[id] = box.checked;
+        try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+      });
+    });
   })();
 </script>
 </body>
