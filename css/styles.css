@@ -322,3 +322,11 @@ td a { font-weight: 600; word-break: break-word; }
 .notice[hidden] { display: none; }
 .notice ul { margin: 6px 0 0; padding-left: 1.2em; }
 .notice li { padding: 1px 0; }
+
+/* How the Model Works: explanatory text above the rules tables */
+.rules-text { max-width: 760px; }
+.rules-text h3 { margin: 1.6em 0 .5em; }
+.rules-text p { color: var(--ink-soft); font-size: 1.05rem; }
+.t-10-how-it-works-rule-columns table, .t-11-how-it-works-weights table { table-layout: fixed; min-width: 0; }
+.t-10-how-it-works-rule-columns th:nth-child(1) { width: 28%; }
+.t-11-how-it-works-weights th:nth-child(1) { width: 20%; }

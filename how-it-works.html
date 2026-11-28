@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=42">
+  <link rel="stylesheet" href="css/styles.css?v=43">
 </head>
 <body data-page="model">
 <main id="main">
@@ -63,13 +63,38 @@
       <div class="sec-head">
         <div class="eyebrow">Rules</div>
         <h2>Rules and their justification</h2>
-        <p>A rule is a fixed relationship:</p>
+      </div>
+
+      <div class="rules-text">
+        <h3>1. What is a rule?</h3>
+        <p>A rule defines how a decision affects one or more consequence indicators in the simulator.</p>
+        <p>Each rule follows three basic components:</p>
         <ul class="rule-list">
-          <li><b>IF</b> a decision takes some value,</li>
-          <li><b>THEN</b> an indicator changes,</li>
-          <li><b>BECAUSE</b> of evidence or reasoning.</li>
+          <li><b>IF</b> a particular decision option is selected,</li>
+          <li><b>THEN</b> one or more indicator scores increase or decrease,</li>
+          <li><b>BECAUSE</b> there is supporting evidence or ethical reasoning behind those changes.</li>
         </ul>
-        <p>Effects are points added to the baseline of 50.</p>
+        <p>A single decision can have both positive and negative effects on different indicators. This allows the simulator to demonstrate ethical trade-offs rather than simply classify decisions as right or wrong.</p>
+
+        <h3>2. How are the scores calculated?</h3>
+        <p>Each indicator starts with a baseline score of 50, representing a neutral starting point in the model.</p>
+        <p>When a decision option is selected, its corresponding rule adds or subtracts points from the affected indicators. When multiple decisions affect the same indicator, their effects are combined to calculate its final score.</p>
+
+        <h3>3. What is in the rules table?</h3>
+        <p>The rules table contains these main columns:</p>
+      </div>
+      <div data-table="assets/tables/10-how-it-works-rule-columns.xlsx"></div>
+
+      <div class="rules-text">
+        <h3>4. Understanding weights</h3>
+        <p>A weight represents the direction and magnitude of a decision's effect on a consequence indicator. Positive weights indicate beneficial effects, while negative weights indicate adverse effects.</p>
+        <p>The model uses the following scoring convention:</p>
+      </div>
+      <div data-table="assets/tables/11-how-it-works-weights.xlsx"></div>
+      <div class="rules-text">
+        <p style="margin-top:14px">Weights represent estimated effects based on supporting evidence and ethical reasoning rather than exact real-world measurements.</p>
+
+        <h3>5. The rules</h3>
       </div>
       <div data-table="assets/tables/04-rules.xlsx"></div>
     </div>
