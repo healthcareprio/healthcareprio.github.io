@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=54">
+  <link rel="stylesheet" href="css/styles.css?v=55">
 </head>
 <body data-page="notes">
 <main id="main">
@@ -186,9 +186,10 @@
           <h3>9. Update the website</h3>
           <p>Update the site with what the group agreed, then check every page.<br>
             Each member adds their references to the References page and records their work in the "Who did what" table. The site lives at <code>https://healthcareprio.github.io/</code>.</p>
-          <p>Use the table below to track the tasks. Write your name under Owner, and type <code>Yes</code> under Done when the task is finished.</p>
-          <p>File to edit: <code>46-notes-website-tasks.xlsx</code></p>
-          <div data-table="assets/tables/46-notes-website-tasks.xlsx"></div>
+          <p class="note-line" style="margin-top:16px">Tick a box when the task is done. Ticks are kept in your own browser. To share them with the team, click "Download updated Excel" and upload that file to the shared Google Drive.</p>
+          <p>File to edit: <code>46-notes-website-tasks.xlsx</code> (put <code>Yes</code> under Done to start a task as ticked)</p>
+          <div id="task-list"></div>
+          <p style="margin-top:16px"><button class="btn btn-ghost" id="task-download" type="button" style="padding:9px 16px">Download updated Excel</button></p>
 
         </section>
         
@@ -264,7 +265,7 @@
 </main>
 <script src="js/site.js?v=20"></script>
 <script src="assets/vendor/xlsx.full.min.js"></script>
-<script src="js/tables.js?v=20"></script>
+<script src="js/tables.js?v=21"></script>
 <script>
   /* Builds the "On this page" list from the h2 and h3 headings, and highlights the one being read. */
   (function () {
@@ -323,6 +324,72 @@
     window.addEventListener("load", update);
     setTimeout(update, 1500);
     update();
+  })();
+</script>
+<script>
+  /* Website task checklist. Starting state comes from 46-notes-website-tasks.xlsx (Done = Yes).
+     Ticks are saved in this browser; "Download updated Excel" saves the current state to a new Excel file. */
+  (function () {
+    var FILE = "assets/tables/46-notes-website-tasks.xlsx", KEY = "notes-tasks";
+    var box = document.getElementById("task-list"), head = [], rows = [], col = {}, saved = {};
+    if (!box || typeof XLSX === "undefined") { return; }
+    try { saved = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
+
+    function yes(v) { return /^(yes|done|x|y)$/i.test(String(v || "").trim()); }
+    function id(r) { return r.cells[col.area] + "|" + r.cells[col.task]; }
+    function find(name) { for (var i = 0; i < head.length; i++) { if (String(head[i]).trim().toLowerCase() === name) { return i; } } return -1; }
+
+    function render() {
+      var html = "", last = null, open = false;
+      rows.forEach(function (r, i) {
+        var area = String(r.cells[col.area]).trim();
+        if (area !== last) {
+          html += (open ? "</ul>" : "") + '<p style="margin-top:20px"><b>' + esc(area) + '</b></p><ul class="checklist">';
+          open = true; last = area;
+        }
+        html += '<li><label><input type="checkbox" data-i="' + i + '"' + (r.done ? " checked" : "") + "> <span>" + esc(String(r.cells[col.task]).trim()) + "</span></label></li>";
+      });
+      box.innerHTML = html + (open ? "</ul>" : "");
+    }
+
+    box.addEventListener("change", function (e) {
+      var i = e.target.getAttribute("data-i");
+      if (i === null) { return; }
+      rows[i].done = e.target.checked;
+      saved[id(rows[i])] = e.target.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (err) {}
+    });
+
+    document.getElementById("task-download").addEventListener("click", function () {
+      if (!rows.length) { return; }
+      var data = [head].concat(rows.map(function (r) {
+        var c = r.cells.slice();
+        c[col.done] = r.done ? "Yes" : "";
+        return c;
+      }));
+      var ws = XLSX.utils.aoa_to_sheet(data);
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Website tasks");
+      XLSX.writeFile(wb, "46-notes-website-tasks.xlsx");
+    });
+
+    fetch(FILE, { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) { throw new Error(r.status); } return r.arrayBuffer(); })
+      .then(function (buf) {
+        var wb = XLSX.read(buf, { type: "array" });
+        var all = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: "" });
+        head = all[0] || [];
+        col = { area: find("area"), task: find("task"), done: find("done") };
+        if (col.area < 0 || col.task < 0 || col.done < 0) { throw new Error("columns"); }
+        all.slice(1).forEach(function (cells) {
+          if (!String(cells[col.task]).trim()) { return; }
+          var row = { cells: cells, done: yes(cells[col.done]) };
+          if (saved.hasOwnProperty(id(row))) { row.done = saved[id(row)]; }
+          rows.push(row);
+        });
+        render();
+      })
+      .catch(function () { box.innerHTML = '<p class="table-error">The task list could not be loaded. Check that 46-notes-website-tasks.xlsx has the columns Area, Task and Done.</p>'; });
   })();
 </script>
 </body>

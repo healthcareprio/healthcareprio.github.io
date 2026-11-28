@@ -13,8 +13,6 @@
      - Lines that start with "- " are shown as bullet points.
      - Text between double asterisks, like **this**, is shown in bold.
      - Any cell that contains "to be added" is shown in red italics.
-     - In a column headed "Done", the word Yes (or Done, or x) shows as a green tick and an
-       empty cell shows as "Not yet".
    The file name becomes a CSS class (04-rules.xlsx -> t-04-rules) for column widths. */
 
 (function () {
@@ -79,16 +77,6 @@
     var limit = parseInt(el.getAttribute("data-columns"), 10);
     if (limit > 0) {
       t = { head: t.head.slice(0, limit), rows: t.rows.map(function (r) { return r.slice(0, limit); }) };
-    }
-    /* A column headed "Done" becomes a green tick (Yes) or "Not yet" (empty). */
-    var doneCol = t.head.map(function (h) { return h.replace(/<[^>]*>/g, "").trim().toLowerCase(); }).indexOf("done");
-    if (doneCol >= 0) {
-      t = { head: t.head, rows: t.rows.map(function (r) {
-        r = r.slice();
-        var v = r[doneCol].replace(/<[^>]*>/g, "").trim().toLowerCase();
-        r[doneCol] = /^(yes|done|x|y)$/.test(v) ? '<span class="done-mark">&#10003; Done</span>' : '<span class="todo-mark">Not yet</span>';
-        return r;
-      }) };
     }
     var name = el.getAttribute("data-table").split("/").pop().replace(/\.xlsx$/, "");
     el.innerHTML = '<div class="table-wrap t-' + esc(name) + '"><table><thead><tr>' +

@@ -318,6 +318,11 @@ td a { font-weight: 600; word-break: break-word; }
 .notes h3 { scroll-margin-top: 92px; }
 @media (max-width: 900px) { .toc { max-height: none; overflow: visible; } }
 
+.notes .checklist { list-style: none; padding-left: 0; margin: 8px 0 0; }
+.notes .checklist li { margin: 0 0 6px; }
+.notes .checklist label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+.notes .checklist input { width: 18px; height: 18px; margin-top: 3px; accent-color: #3c9a5f; flex: none; cursor: pointer; }
+.notes .checklist input:checked + span { color: var(--muted); text-decoration: line-through; }
 .notes .note-box { margin: 0 0 1em; padding: 12px 18px; background: #fff8e8; border: 1px solid #f0dcaa; border-radius: 12px; color: #5b4510; font-size: .95rem; }
 .notes .note-box a { color: var(--teal-dark); }
 
@@ -344,12 +349,3 @@ td a { font-weight: 600; word-break: break-word; }
 .t-40-notes-video-order th:nth-child(5) { width: 15%; }
 
 .t-42-notes-rule-example table { table-layout: fixed; min-width: 900px; }
-
-/* Task table: the Done column shows a green tick or a grey "Not yet". */
-.done-mark { color: #2f8f57; background: #e3f4ea; font-weight: 700; white-space: nowrap; padding: 3px 11px; border-radius: 999px; display: inline-block; }
-.todo-mark { color: var(--muted); white-space: nowrap; }
-.t-46-notes-website-tasks table { min-width: 560px; }
-.t-46-notes-website-tasks th:nth-child(1) { width: 22%; }
-.t-46-notes-website-tasks th:nth-child(2) { width: 46%; }
-.t-46-notes-website-tasks th:nth-child(3) { width: 20%; }
-.t-46-notes-website-tasks th:nth-child(4) { width: 12%; }
