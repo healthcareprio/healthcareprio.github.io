@@ -124,7 +124,7 @@ oindex. It has a sticky on-this-page list, and its tables are Excel files named 
 
 **No table may be written inline in an HTML file.** Every static table is an Excel file in `assets/tables/` so teammates can edit it in Excel and upload it to GitHub without touching HTML:
 
-`03-consequence-indicators.xlsx`, `04-rules.xlsx`, `05-interactions.xlsx`, `20-references-online-references.xlsx`, `21-references-declarations-of-ai-use.xlsx`, `22-references-contributions.xlsx`, `23-references-design-inspiration.xlsx`
+`03-consequence-indicators.xlsx`, `04-rules.xlsx`, `05-interactions.xlsx`, `30-references-online-references.xlsx`, `31-references-declarations-of-ai-use.xlsx`, `32-references-contributions.xlsx`, `33-references-design-inspiration.xlsx`
 
 - In a page, a table is a container such as `<div data-table="assets/tables/04-rules.xlsx"></div>`.
 - `js/tables.js` fetches each file (with `cache: "no-cache"`), reads the first sheet with SheetJS (row 1 is the header), and renders an HTML table inside a scrolling `.table-wrap`. The file name becomes a CSS class (`t-rules`) for column widths.

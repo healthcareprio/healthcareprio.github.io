@@ -204,10 +204,10 @@ Every table on the site is an Excel file in `assets/tables/`. You edit the file 
 | `05-interactions.xlsx`                      | How the Model Works | The pairs of decisions that change a result   |
 | `10-how-it-works-rule-columns.xlsx`         | How the Model Works | What each column of the rules table means     |
 | `11-how-it-works-weights.xlsx`              | How the Model Works | How to read a weight, such as +10             |
-| `20-references-online-references.xlsx`      | References          | Online sources                                |
-| `21-references-declarations-of-ai-use.xlsx` | References          | Declaration of AI use                         |
-| `22-references-contributions.xlsx`          | References          | Who did what                                  |
-| `23-references-design-inspiration.xlsx`     | References          | Design references                             |
+| `30-references-online-references.xlsx`      | References          | Online sources                                |
+| `31-references-declarations-of-ai-use.xlsx` | References          | Declaration of AI use                         |
+| `32-references-contributions.xlsx`          | References          | Who did what                                  |
+| `33-references-design-inspiration.xlsx`     | References          | Design references                             |
 
 ### Before you start
 
