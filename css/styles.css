@@ -194,8 +194,8 @@ th { background: #f0f6f8; font-size: .78rem; text-transform: uppercase; letter-s
 tr:last-child td { border-bottom: 0; }
 td .pill { white-space: nowrap; }
 .placeholder { color: var(--muted); font-style: italic; }
-/* "To be added" cells stand out in light red so nothing is forgotten. */
-td em { display: inline-block; padding: 1px 9px; border-radius: 6px; background: #fde7ea; color: #b4233f; font-style: italic; font-weight: 500; }
+/* "To be added" text stands out in red so nothing is forgotten. */
+td em { color: #d64550; font-style: italic; }
 td a { font-weight: 600; word-break: break-word; }
 /* Column widths for the model tables (the class comes from the .md file name). */
 .t-04-rules table, .t-05-interactions table { table-layout: fixed; min-width: 900px; }
