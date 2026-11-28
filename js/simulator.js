@@ -113,21 +113,15 @@
     document.getElementById("trade").innerHTML = table(["Measure", "Result"], r.trade, ["measure", "result"]);
   }
 
-  /* Tells the team when the Excel tables could not be used as written. */
+  /* Tells the team when rows in the Excel tables could not be used as written.
+     While the tables are not filled in yet, the demo model is shown quietly. */
   function showStatus(result) {
     var el = document.getElementById("model-status");
-    if (!el || (!result.usedDemo && !result.issues.length)) { return; }
-    var html = "<span>";
-    if (result.usedDemo) {
-      html += "<b>Placeholder values.</b> " + esc(result.reason) + " The simulator is showing demo values until the Excel tables are filled in.";
-    } else {
-      html += "<b>Some rows in the Excel tables could not be used.</b> Please fix them so the simulator is complete.";
-    }
-    if (result.issues.length) {
-      html += "<ul>" + result.issues.slice(0, 8).map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") +
-        (result.issues.length > 8 ? "<li>And " + (result.issues.length - 8) + " more.</li>" : "") + "</ul>";
-    }
-    el.innerHTML = html + "</span>";
+    if (result.usedDemo && window.console) { console.info("Simulator: showing the demo model. " + result.reason); }
+    if (!el || result.usedDemo || !result.issues.length) { return; }
+    el.innerHTML = "<span><b>Some rows in the Excel tables could not be used.</b> Please fix them so the simulator is complete." +
+      "<ul>" + result.issues.slice(0, 8).map(function (m) { return "<li>" + esc(m) + "</li>"; }).join("") +
+      (result.issues.length > 8 ? "<li>And " + (result.issues.length - 8) + " more.</li>" : "") + "</ul></span>";
     el.hidden = false;
   }
 
