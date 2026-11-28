@@ -2,7 +2,7 @@
 
    The simulator and the How the Model Works page read the SAME four files:
      02-decision-variables-options.xlsx   decision variables and their options
-     03-indicators.xlsx                   the consequences (indicators)
+     03-consequence-indicators.xlsx                   the consequences (indicators)
      04-rules.xlsx                        what each option does to each consequence
      05-interactions.xlsx                 extra effects for a specific pair of options
 
@@ -16,7 +16,7 @@
                           name. An optional second line (Alt+Enter) is a short description.
                           Each decision needs at least two options.
 
-   03-indicators.xlsx
+   03-consequence-indicators.xlsx
      "Indicator"          the consequence name.
      "Dimension"          Equity, Governance, Sustainability, or anything else.
      "What it measures"   a short explanation.
@@ -43,7 +43,7 @@ var ModelLoader = (function () {
   /* If you rename a file, change its path here too. */
   var FILES = {
     decisions: "assets/tables/02-decision-variables-options.xlsx",
-    indicators: "assets/tables/03-indicators.xlsx",
+    indicators: "assets/tables/03-consequence-indicators.xlsx",
     rules: "assets/tables/04-rules.xlsx",
     interactions: "assets/tables/05-interactions.xlsx"
   };

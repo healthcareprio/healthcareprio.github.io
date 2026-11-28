@@ -3,7 +3,7 @@
 
    The real model is NOT edited here. The simulator builds it from the Excel files
    in assets/tables/ (see js/model-loader.js for the exact format):
-     02-decision-variables-options.xlsx, 03-indicators.xlsx,
+     02-decision-variables-options.xlsx, 03-consequence-indicators.xlsx,
      04-rules.xlsx, 05-interactions.xlsx
    If those files are not filled in yet, the simulator shows this demo model instead.
 

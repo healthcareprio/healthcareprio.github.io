@@ -186,7 +186,7 @@ Notes on how the scores work:
 | File                                 | What to write                                                                                                                 |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
 | `02-decision-variables-options.xlsx` | One row per decision variable. Put each option in its own cell. A second line in the cell is the description.                 |
-| `03-indicators.xlsx`                 | One row per consequence, with its dimension and what it measures.                                                             |
+| `03-consequence-indicators.xlsx`     | One row per consequence, with its dimension and what it measures.                                                             |
 | `04-rules.xlsx`                      | One row per option. Write the rule as `Decision variable: Option` and each effect on its own line, like `Accountability -15`. |
 | `05-interactions.xlsx`               | Write each choice on its own line under "Applies when", and the effect in the same format as the rules.                       |
 
@@ -199,7 +199,7 @@ Every table on the site is an Excel file in `assets/tables/`. You edit the file 
 | File                                        | Page                | Content                                       |
 | ------------------------------------------- | ------------------- | --------------------------------------------- |
 | `02-decision-variables-options.xlsx`        | Simulator           | The decision variables and their options      |
-| `03-indicators.xlsx`                        | How the Model Works | What each consequence measures                |
+| `03-consequence-indicators.xlsx`            | How the Model Works | What each consequence measures                |
 | `04-rules.xlsx`                             | How the Model Works | Effect, evidence, and weight for every option |
 | `05-interactions.xlsx`                      | How the Model Works | The pairs of decisions that change a result   |
 | `20-references-online-references.xlsx`      | References          | Online sources                                |
