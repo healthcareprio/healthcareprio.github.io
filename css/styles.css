@@ -337,6 +337,8 @@ td a { font-weight: 600; word-break: break-word; }
 .t-40-notes-video-order table { table-layout: fixed; min-width: 640px; }
 .t-40-notes-video-order th:nth-child(1) { width: 6%; }
 .t-40-notes-video-order th:nth-child(2) { width: 26%; }
-.t-40-notes-video-order th:nth-child(4) { width: 18%; }
+.t-40-notes-video-order th:nth-child(3) { width: 44%; }
+.t-40-notes-video-order th:nth-child(4) { width: 11%; }
+.t-40-notes-video-order th:nth-child(5) { width: 15%; }
 
 .t-42-notes-rule-example table { table-layout: fixed; min-width: 900px; }
