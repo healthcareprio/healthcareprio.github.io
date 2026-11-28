@@ -202,8 +202,8 @@ Every table on the site is an Excel file in `assets/tables/`. You edit the file 
 | `03-consequence-indicators.xlsx`            | How the Model Works | What each consequence measures                |
 | `04-rules.xlsx`                             | How the Model Works | Effect, evidence, and weight for every option |
 | `05-interactions.xlsx`                      | How the Model Works | The pairs of decisions that change a result   |
-| `10-how-it-works-rule-columns.xlsx`         | How the Model Works | What each column of the rules table means     |
-| `11-how-it-works-weights.xlsx`              | How the Model Works | How to read a weight, such as +10             |
+| `20-how-it-works-rule-columns.xlsx`         | How the Model Works | What each column of the rules table means     |
+| `21-how-it-works-weights.xlsx`              | How the Model Works | How to read a weight, such as +10             |
 | `30-references-online-references.xlsx`      | References          | Online sources                                |
 | `31-references-declarations-of-ai-use.xlsx` | References          | Declaration of AI use                         |
 | `32-references-contributions.xlsx`          | References          | Who did what                                  |

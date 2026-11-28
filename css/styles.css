@@ -327,9 +327,9 @@ td a { font-weight: 600; word-break: break-word; }
 .rules-text { max-width: 760px; }
 .rules-text h3 { margin: 1.6em 0 .5em; }
 .rules-text p { color: var(--ink-soft); font-size: 1.05rem; }
-.t-10-how-it-works-rule-columns table, .t-11-how-it-works-weights table { table-layout: fixed; min-width: 0; }
-.t-10-how-it-works-rule-columns th:nth-child(1) { width: 28%; }
-.t-11-how-it-works-weights th:nth-child(1) { width: 20%; }
+.t-20-how-it-works-rule-columns table, .t-21-how-it-works-weights table { table-layout: fixed; min-width: 0; }
+.t-20-how-it-works-rule-columns th:nth-child(1) { width: 28%; }
+.t-21-how-it-works-weights th:nth-child(1) { width: 20%; }
 
 .t-41-notes-rules-columns table { table-layout: fixed; min-width: 640px; }
 .t-41-notes-rules-columns th:nth-child(1) { width: 26%; }
