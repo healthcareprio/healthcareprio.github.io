@@ -137,13 +137,19 @@
     return '<div class="card card-lift person"><div class="avatar" aria-hidden="true">' + initials(name) + "</div><h3>" + esc(name) + "</h3></div>";
   }).join("");
 
-  /* Photos: add assets/images/team/<first name in lowercase>.jpg (for example karol.jpg).
-     If a photo exists it replaces the initials; if not, the initials stay. */
-  Array.prototype.forEach.call(document.querySelectorAll("#team .avatar"), function (box, i) {
+  /* Photos: add assets/images/team/<first name in lowercase>.<extension> (for example karol.jpg).
+     Accepted: jpg, jpeg, png, webp. If a photo exists it replaces the initials; if not, the initials stay. */
+  var PHOTO_TYPES = ["jpg", "jpeg", "png", "webp"];
+  function tryPhoto(box, base, n) {
+    if (n >= PHOTO_TYPES.length) { return; }
     var img = new Image();
     img.alt = "";
     img.onload = function () { box.textContent = ""; box.appendChild(img); };
-    img.src = "assets/images/team/" + TEAM[i].split(" ")[0].toLowerCase() + ".jpg";
+    img.onerror = function () { tryPhoto(box, base, n + 1); };
+    img.src = base + "." + PHOTO_TYPES[n];
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#team .avatar"), function (box, i) {
+    tryPhoto(box, "assets/images/team/" + TEAM[i].split(" ")[0].toLowerCase(), 0);
   });
 </script>
 </body>
