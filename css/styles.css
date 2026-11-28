@@ -333,3 +333,8 @@ td a { font-weight: 600; word-break: break-word; }
 
 .t-09-notes-rules-columns table { table-layout: fixed; min-width: 640px; }
 .t-09-notes-rules-columns th:nth-child(1) { width: 26%; }
+
+.t-08-notes-video-order table { table-layout: fixed; min-width: 640px; }
+.t-08-notes-video-order th:nth-child(1) { width: 6%; }
+.t-08-notes-video-order th:nth-child(2) { width: 26%; }
+.t-08-notes-video-order th:nth-child(4) { width: 18%; }
