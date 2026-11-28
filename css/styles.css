@@ -318,11 +318,6 @@ td a { font-weight: 600; word-break: break-word; }
 .notes h3 { scroll-margin-top: 92px; }
 @media (max-width: 900px) { .toc { max-height: none; overflow: visible; } }
 
-.notes .checklist { list-style: none; padding-left: 0; margin: 8px 0 0; }
-.notes .checklist li { margin: 0 0 6px; }
-.notes .checklist label { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
-.notes .checklist input { width: 18px; height: 18px; margin-top: 3px; accent-color: #3c9a5f; flex: none; cursor: pointer; }
-.notes .checklist input:checked + span { color: var(--muted); text-decoration: line-through; }
 .notes .note-box { margin: 0 0 1em; padding: 12px 18px; background: #fff8e8; border: 1px solid #f0dcaa; border-radius: 12px; color: #5b4510; font-size: .95rem; }
 .notes .note-box a { color: var(--teal-dark); }
 
