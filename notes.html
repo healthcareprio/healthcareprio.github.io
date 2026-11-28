@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=44">
+  <link rel="stylesheet" href="css/styles.css?v=45">
 </head>
 <body data-page="notes">
 <main id="main">
@@ -138,11 +138,20 @@
           <p>File to edit: <code>02-decision-variables-options.xlsx</code></p>
           
           <h3>6. Update the rules</h3>
-          <p>Each member writes the rules for their assigned decision variable. A rule defines how each decision option affects the consequence indicators and why those effects occur.</p>
-          <p>Add one row per option in the rules table. A decision option may positively affect some indicators while negatively affecting others, demonstrating ethical trade-offs.</p>
-          <div data-table="assets/tables/37-rules-what-to-write.xlsx"></div>
-          <p style="margin-top:18px">The simulator reads the rules table directly, so there is nothing else to update.</p>
+          <p>Each member is responsible for defining the rules for their assigned decision variable. A rule describes how each decision option affects one or more consequence indicators and why those effects occur.</p>
+          
           <p>File to edit: <code>04-rules.xlsx</code></p>
+
+          <p>Add one row per option in the rules table. A decision option may positively affect some indicators while negatively
+          affecting others, demonstrating ethical trade-offs.</p>
+
+          <p>The rules table contains the following columns:</p>
+          <div data-table="assets/tables/09-notes-rules-columns.xlsx"></div>
+
+          <p style="margin-top:18px">When determining the effect on each indicator, members must consider whether the effect is positive or negative and how
+          significant it is. To maintain consistency when assigning weights across different decision variables, the following
+          scoring convention is proposed:</p>
+          <div data-table="assets/tables/11-how-it-works-weights.xlsx"></div>
 
           <h3>7. Update the interactions</h3>
           <p>Interactions are written by the members who own the two decision variables involved. The group picks the four pairs first, using the process in <a href="#agreement">Ground rules</a>. Each interaction applies when a specific pair of options is chosen, and it also changes the consequences. So it comes after the options and consequences are listed.</p>
