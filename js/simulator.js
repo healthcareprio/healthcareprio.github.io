@@ -131,7 +131,16 @@
     el.hidden = false;
   }
 
+  /* The captions follow the model, so they stay right when the team adds or removes items. */
+  function showCounts() {
+    var nd = MODEL.decisions.length, ni = MODEL.indicators.length;
+    var d = document.getElementById("decisions-note"), i = document.getElementById("indicators-note");
+    if (d) { d.textContent = "Choose one option for each of the " + nd + (nd === 1 ? " decision." : " decisions."); }
+    if (i) { i.textContent = "Each of the " + ni + (ni === 1 ? " indicator is" : " indicators is") + " scored from 0 to 100."; }
+  }
+
   function start() {
+    showCounts();
     reset();
     buildDecisions();
     buildGauges();

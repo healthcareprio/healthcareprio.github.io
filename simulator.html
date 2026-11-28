@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=40">
+  <link rel="stylesheet" href="css/styles.css?v=41">
 </head>
 <body data-page="simulator">
 <main id="main">
@@ -47,7 +47,7 @@
       <div class="sim">
         <div class="panel">
           <div class="panel-head">
-            <div><h2>Decisions</h2><small>Choose one option for each of the 5 decisions.</small></div>
+            <div><h2>Decisions</h2><small id="decisions-note">Choose one option for each decision.</small></div>
             <button class="btn btn-ghost" id="reset" type="button" style="padding:9px 16px">Reset</button>
           </div>
           <div id="decisions"></div>
@@ -55,7 +55,7 @@
 
         <div class="sim-col-sticky">
           <div class="panel">
-            <div class="panel-head"><div><h2>Consequences</h2><small>Each of the 5 indicators is scored from 0 to 100.</small></div></div>
+            <div class="panel-head"><div><h2>Consequences</h2><small id="indicators-note">Each indicator is scored from 0 to 100.</small></div></div>
             <div class="gauges" id="gauges"></div>
           </div>
         </div>
@@ -83,6 +83,6 @@
 <script src="assets/vendor/xlsx.full.min.js"></script>
 <script src="js/model-config.js?v=3"></script>
 <script src="js/model-loader.js?v=1"></script>
-<script src="js/simulator.js?v=6"></script>
+<script src="js/simulator.js?v=7"></script>
 </body>
 </html>
