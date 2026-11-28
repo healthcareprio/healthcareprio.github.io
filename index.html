@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=50">
+  <link rel="stylesheet" href="css/styles.css?v=51">
 </head>
 <body data-page="home">
 <main id="main">
@@ -136,6 +136,15 @@
   document.getElementById("team").innerHTML = TEAM.map(function (name) {
     return '<div class="card card-lift person"><div class="avatar" aria-hidden="true">' + initials(name) + "</div><h3>" + esc(name) + "</h3></div>";
   }).join("");
+
+  /* Photos: add assets/images/team/<first name in lowercase>.jpg (for example karol.jpg).
+     If a photo exists it replaces the initials; if not, the initials stay. */
+  Array.prototype.forEach.call(document.querySelectorAll("#team .avatar"), function (box, i) {
+    var img = new Image();
+    img.alt = "";
+    img.onload = function () { box.textContent = ""; box.appendChild(img); };
+    img.src = "assets/images/team/" + TEAM[i].split(" ")[0].toLowerCase() + ".jpg";
+  });
 </script>
 </body>
 </html>
