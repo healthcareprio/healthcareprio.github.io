@@ -137,19 +137,34 @@
     return '<div class="card card-lift person"><div class="avatar" aria-hidden="true">' + initials(name) + "</div><h3>" + esc(name) + "</h3></div>";
   }).join("");
 
-  /* Photos: add assets/images/team/<first name in lowercase>.<extension> (for example karol.jpg).
-     Accepted: jpg, jpeg, png, webp. If a photo exists it replaces the initials; if not, the initials stay. */
+  /* Photos: add assets/images/team/<first name>.<extension> (for example karol.jpg).
+     The page tries the first name as typed, in lowercase, and capitalized (karol, Karol),
+     with jpg, jpeg, png or webp in lowercase or UPPERCASE (jpg, JPG). If a photo is found it
+     replaces the initials; if not, the initials stay. A website cannot rename files, so
+     lowercase names are still the safest choice. */
   var PHOTO_TYPES = ["jpg", "jpeg", "png", "webp"];
-  function tryPhoto(box, base, n) {
-    if (n >= PHOTO_TYPES.length) { return; }
+  function photoPaths(name) {
+    var first = name.split(" ")[0], paths = [];
+    [first.toLowerCase(), first.charAt(0).toUpperCase() + first.slice(1).toLowerCase(), first.toUpperCase()].forEach(function (base) {
+      PHOTO_TYPES.forEach(function (ext) {
+        [ext, ext.toUpperCase()].forEach(function (e) {
+          var path = "assets/images/team/" + base + "." + e;
+          if (paths.indexOf(path) < 0) { paths.push(path); }
+        });
+      });
+    });
+    return paths;
+  }
+  function tryPhoto(box, paths, n) {
+    if (n >= paths.length) { return; }
     var img = new Image();
     img.alt = "";
     img.onload = function () { box.textContent = ""; box.appendChild(img); };
-    img.onerror = function () { tryPhoto(box, base, n + 1); };
-    img.src = base + "." + PHOTO_TYPES[n];
+    img.onerror = function () { tryPhoto(box, paths, n + 1); };
+    img.src = paths[n];
   }
   Array.prototype.forEach.call(document.querySelectorAll("#team .avatar"), function (box, i) {
-    tryPhoto(box, "assets/images/team/" + TEAM[i].split(" ")[0].toLowerCase(), 0);
+    tryPhoto(box, photoPaths(TEAM[i]), 0);
   });
 </script>
 </body>
