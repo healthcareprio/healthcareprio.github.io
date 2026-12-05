@@ -344,3 +344,8 @@ td a { font-weight: 600; word-break: break-word; }
 .t-40-notes-video-order th:nth-child(5) { width: 15%; }
 
 .t-42-notes-rule-example table { table-layout: fixed; min-width: 900px; }
+.t-46-notes-interaction-example table { table-layout: fixed; min-width: 820px; }
+.t-46-notes-interaction-example th:nth-child(1) { width: 13%; }
+.t-46-notes-interaction-example th:nth-child(2) { width: 24%; }
+.t-46-notes-interaction-example th:nth-child(3) { width: 21%; }
+.t-46-notes-interaction-example th:nth-child(4) { width: 42%; }
