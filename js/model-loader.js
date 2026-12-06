@@ -22,14 +22,19 @@
      "What it measures"   a short explanation.
 
    04-rules.xlsx   (one row per option)
-     "Rule"               "Decision variable name: Option name", for example
-                          "Transparency: Black box". Use the exact names from the options file.
+     "Rule"               the decision and option, by code or by name. The code is the "#"
+                          of the decision in the options file (D1, D2, ...) and the number of
+                          the option (O1 is "Option 1"). Examples: "D3: O2", or two lines
+                          "D3: Transparency" and "O2: Top factors shown to staff", or just
+                          "Transparency: Top factors shown to staff". If a name is written
+                          next to a code it must match the options file, or the row is reported.
+                          Never renumber decisions or options once rules use them.
      "Effect on the indicators"   one effect per line, like "Accountability -15".
                           Use the exact indicator names. Do not use commas inside a name.
      "Who gains and who loses"    optional, shown in the simulator.
 
    05-interactions.xlsx
-     "Applies when"       two or more lines like "Transparency: Black box".
+     "Applies when"       two or more lines like "D3: O1" or "Transparency: Black box".
      "Extra effect"       same format as the rule effects.
      "Justification"      why the pair matters.
 
@@ -93,14 +98,56 @@ var ModelLoader = (function () {
     return effects;
   }
 
-  /* "Decision name: Option name" -> { decision, option } (the model objects), or null. */
+  /* Splits a rule label into its decision part and its option part.
+     Two lines: first line = decision, the rest = option. One line: split at the first colon. */
+  function splitChoice(label) {
+    var t = text(label), nl = t.indexOf("\n");
+    if (nl >= 0) { return [t.slice(0, nl), t.slice(nl + 1)]; }
+    var c = t.indexOf(":");
+    return c >= 0 ? [t.slice(0, c), t.slice(c + 1)] : null;
+  }
+
+  /* Removes a leading code such as "D3" or "O2" and the punctuation after it. */
+  function afterCode(part, letter) {
+    var re = letter === "D" ? /^D\s*\d+\s*[:.\-–)]*/i : /^O\s*\d+\s*[:.\-–)]*/i;
+    return text(part).replace(re, "").replace(/\s+/g, " ").trim();
+  }
+
+  /* Finds a decision and option from a rule label. The label can use codes or names:
+       "D3: O2"                              codes only
+       "D3: Transparency" + new line + "O2: Top factors shown to staff"    codes and names
+       "Transparency: Top factors shown to staff"                          names only
+     When a code is given it is used to find the choice. If a name is also written and does
+     not match the options file, the row is reported instead of guessed. */
   function findChoice(model, label, issues, where) {
-    var m = /^([\s\S]*?):([\s\S]*)$/.exec(text(label));
-    if (!m) { issues.push(where + ': "' + text(label).replace(/\s+/g, " ") + '" is not in the form "Decision variable: Option".'); return null; }
-    var d = model.decisions.filter(function (x) { return norm(x.label) === norm(m[1]); })[0];
-    if (!d) { issues.push(where + ': there is no decision variable named "' + text(m[1]) + '".'); return null; }
-    var o = d.options.filter(function (x) { return norm(x.label) === norm(m[2]); })[0];
-    if (!o) { issues.push(where + ': "' + text(m[1]) + '" has no option named "' + text(m[2]) + '".'); return null; }
+    var parts = splitChoice(label), shown = text(label).replace(/\s+/g, " ");
+    if (!parts) { issues.push(where + ': "' + shown + '" is not in the form "D1: O2" or "Decision variable: Option".'); return null; }
+    var dCode = /^\s*D\s*(\d+)\b/i.exec(parts[0]), oCode = /^\s*O\s*(\d+)\b/i.exec(parts[1]);
+    var d, o, dName = afterCode(parts[0], "D"), oName = afterCode(parts[1], "O");
+
+    if (dCode) {
+      d = model.decisions.filter(function (x) { return x.code === parseInt(dCode[1], 10); })[0];
+      if (!d) { issues.push(where + ": there is no decision variable D" + dCode[1] + " in the decisions file."); return null; }
+      if (dName && norm(dName) !== norm(d.label)) {
+        issues.push(where + ': D' + dCode[1] + ' is "' + d.label + '" in the decisions file, but this row says "' + dName + '".');
+        return null;
+      }
+    } else {
+      d = model.decisions.filter(function (x) { return norm(x.label) === norm(parts[0]); })[0];
+      if (!d) { issues.push(where + ': there is no decision variable named "' + text(parts[0]) + '".'); return null; }
+    }
+
+    if (oCode) {
+      o = d.options.filter(function (x) { return x.code === parseInt(oCode[1], 10); })[0];
+      if (!o) { issues.push(where + ": " + d.label + " has no option O" + oCode[1] + "."); return null; }
+      if (oName && norm(oName) !== norm(o.label)) {
+        issues.push(where + ': O' + oCode[1] + ' of "' + d.label + '" is "' + o.label + '" in the decisions file, but this row says "' + oName + '".');
+        return null;
+      }
+    } else {
+      o = d.options.filter(function (x) { return norm(x.label) === norm(parts[1]); })[0];
+      if (!o) { issues.push(where + ': "' + d.label + '" has no option named "' + text(parts[1]) + '".'); return null; }
+    }
     return { decision: d, option: o };
   }
 
@@ -121,17 +168,21 @@ var ModelLoader = (function () {
   function buildDecisions(sheet, model, issues) {
     var cName = findCol(sheet.head, /decision/i, 1);
     var cHint = findCol(sheet.head, /^description|controls/i);
+    var cCode = findCol(sheet.head, /^(#|id|code)$/i);
     var optCols = [];
     sheet.head.forEach(function (h, i) { if (/^option\s*\d/i.test(h)) { optCols.push(i); } });
-    sheet.rows.forEach(function (row) {
+    sheet.rows.forEach(function (row, n) {
       var name = isBlank(row[cName]) ? "" : text(row[cName]);
       if (!name) { return; }
+      /* The code D1, D2 ... comes from the "#" column, or from the row order if there is none. */
+      var codeNum = cCode >= 0 ? parseInt(text(row[cCode]).replace(/\D/g, ""), 10) : NaN;
+      if (isNaN(codeNum)) { codeNum = n + 1; }
       var options = [];
       optCols.forEach(function (c) {
         if (isBlank(row[c])) { return; }
         var lines = text(row[c]).split(/\n/).map(text).filter(Boolean);
         options.push({
-          id: "o" + (options.length + 1), label: lines[0], blurb: lines.slice(1).join(" "),
+          id: "o" + (options.length + 1), code: parseInt(sheet.head[c].replace(/\D/g, ""), 10) || c, label: lines[0], blurb: lines.slice(1).join(" "),
           effects: {}, who: ""
         });
       });
@@ -140,7 +191,7 @@ var ModelLoader = (function () {
         return;
       }
       model.decisions.push({
-        id: "d" + (model.decisions.length + 1), label: name,
+        id: "d" + (model.decisions.length + 1), code: codeNum, label: name,
         hint: cHint >= 0 && !isBlank(row[cHint]) ? text(row[cHint]) : "", options: options
       });
     });
