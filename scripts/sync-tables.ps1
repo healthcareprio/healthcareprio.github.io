@@ -2,33 +2,44 @@
   Copies the Excel tables from the shared Google Drive into this repo.
 
   The Drive folder is the master copy. This script only ever copies Drive -> repo:
-    - It checks the Drive folder every few seconds and copies any .xlsx file that is new
-      or different (compared by content, not by date). The repo copy is overwritten.
+    - It copies any .xlsx file that is new or different (compared by content, not by date).
+      The repo copy is overwritten.
     - It NEVER deletes anything. If the Drive is not reachable (not signed in, offline,
       drive not mounted, access lost), it reports an access problem and changes nothing.
     - It only looks at the tables folder, and only at .xlsx files.
     - It does not commit or push. After files are copied, review them and commit in Git.
 
   Usage (from the repo folder, in PowerShell):
-      .\scripts\sync-tables.ps1            keep running and watch for changes (Ctrl+C to stop)
-      .\scripts\sync-tables.ps1 -Once      check once, copy, and exit
+      .\scripts\sync-tables.ps1                       sync once and exit (what the scheduled task runs)
+      .\scripts\sync-tables.ps1 -At 09:00,15:00       stay open and sync at 9am and 3pm Singapore time
+
+  To run it by itself every day, without keeping a window open, run
+  .\scripts\install-sync-task.ps1 once. See that file.
+
+  Every run is also written to scripts\sync-tables.log.
 
   Options:
       -Source    the Drive tables folder (default below)
-      -Dest      the repo tables folder (default: assets\tables next to this script's parent)
-      -Interval  seconds between checks (default 15)
+      -Dest      the repo tables folder (default: assets	ables in this repo)
+      -At        times of day in Singapore time (HH:mm). Leave out to sync once and exit.
 #>
 param(
   [string]$Source = "H:\.shortcut-targets-by-id\1v_NxKXWyjCC73R9w03z58ZjeQ8MnEaVL\IS201\02-Final\tables",
   [string]$Dest = (Join-Path (Split-Path -Parent $PSScriptRoot) "assets\tables"),
-  [int]$Interval = 15,
-  [switch]$Once
+  [string[]]$At
 )
 
 $ErrorActionPreference = "Stop"
 
+$LogFile = Join-Path $PSScriptRoot "sync-tables.log"
 function Log($msg, $color = "Gray") {
-  Write-Host ("[{0}] {1}" -f (Get-Date -Format "HH:mm:ss"), $msg) -ForegroundColor $color
+  $line = "[{0}] {1}" -f (Get-Date -Format "yyyy-MM-dd HH:mm:ss"), $msg
+  Write-Host $line -ForegroundColor $color
+  try {
+    # Keep the log small: when it passes about 200 KB, start a new one.
+    if ((Test-Path $LogFile) -and (Get-Item $LogFile).Length -gt 200KB) { Remove-Item $LogFile -Force }
+    Add-Content -Path $LogFile -Value $line
+  } catch {}
 }
 
 function Get-Hash($path) {
@@ -96,9 +107,25 @@ function Sync-Once {
 
 Log ("Source: {0}" -f $Source)
 Log ("Dest:   {0}" -f $Dest)
-if ($Once) { Sync-Once; exit 0 }
-Log ("Watching every {0} seconds. Press Ctrl+C to stop." -f $Interval)
+if (-not $At) { Sync-Once; exit 0 }
+
+# Waits for each time in $At (Singapore time, whatever this computer's own time zone is), then syncs.
+$sgt = [System.TimeZoneInfo]::FindSystemTimeZoneById("Singapore Standard Time")
+function Get-NextRun {
+  $nowSgt = [System.TimeZoneInfo]::ConvertTime([DateTime]::UtcNow, $sgt)
+  $next = $null
+  foreach ($t in $At) {
+    $time = [TimeSpan]::Parse($t)
+    $cand = $nowSgt.Date + $time
+    if ($cand -le $nowSgt) { $cand = $cand.AddDays(1) }
+    if ($null -eq $next -or $cand -lt $next) { $next = $cand }
+  }
+  return $next
+}
+Log ("Will sync at {0} Singapore time. Press Ctrl+C to stop." -f ($At -join ", "))
 while ($true) {
+  $next = Get-NextRun
+  Log ("Next sync: {0:yyyy-MM-dd HH:mm} Singapore time." -f $next)
+  while ([System.TimeZoneInfo]::ConvertTime([DateTime]::UtcNow, $sgt) -lt $next) { Start-Sleep -Seconds 20 }
   try { Sync-Once } catch { Log ("Unexpected problem: {0}" -f $_.Exception.Message) "Red" }
-  Start-Sleep -Seconds $Interval
 }

@@ -24,3 +24,6 @@ node_modules/
 # Excel and LibreOffice temporary lock files
 ~$*
 .~lock.*#
+
+# Sync script log
+scripts/sync-tables.log
