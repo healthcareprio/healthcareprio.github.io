@@ -24,10 +24,10 @@
    04-rules.xlsx   (one row per option)
      "Rule"               the decision and option, by code or by name. The code is the "#"
                           of the decision in the options file (D1, D2, ...) and the number of
-                          the option (O1 is "Option 1"). Examples: "D3: O2", or two lines
-                          "D3: Transparency" and "O2: Top factors shown to staff", or just
-                          "Transparency: Top factors shown to staff". If a name is written
-                          next to a code it must match the options file, or the row is reported.
+                          the option (O1 is "Option 1"). Examples: "D3: O2",
+                          "D3: O2: Top factors shown to staff", or just "Transparency: Top
+                          factors shown to staff". Names written next to a code are for people
+                          to read; the code only looks at D# and O#.
                           Never renumber decisions or options once rules use them.
      "Effect on the indicators"   one effect per line, like "Accountability -15".
                           Use the exact indicator names. Do not use commas inside a name.
@@ -57,6 +57,8 @@ var ModelLoader = (function () {
      reported on the Simulator page. Their options still show; they just have no effect yet.
      Remove the name from this list (use [] when empty) once the decision is finished. */
   var IGNORE_UNFINISHED = ["Where it runs"];
+  /* TEMPORARY: set to false once the placeholder rows in the Excel files are replaced. */
+  var IGNORE_PLACEHOLDERS = true;
 
   function text(v) { return String(v === undefined || v === null ? "" : v).replace(/\r/g, "").trim(); }
   function isBlank(v) { var t = text(v); return t === "" || /^to be added$/i.test(t); }
@@ -120,23 +122,19 @@ var ModelLoader = (function () {
 
   /* Finds a decision and option from a rule label. The label can use codes or names:
        "D3: O2"                              codes only
-       "D3: Transparency" + new line + "O2: Top factors shown to staff"    codes and names
+       "D3: O2: Top factors shown to staff"   code, with a name for humans (ignored)
        "Transparency: Top factors shown to staff"                          names only
-     When a code is given it is used to find the choice. If a name is also written and does
-     not match the options file, the row is reported instead of guessed. */
+     When a code is given only the code is read. Any name written after it is for humans and
+     is ignored, so a typo or an old name there can never break a row. */
   function findChoice(model, label, issues, where) {
     var parts = splitChoice(label), shown = text(label).replace(/\s+/g, " ");
     if (!parts) { issues.push(where + ': "' + shown + '" is not in the form "D1: O2" or "Decision variable: Option".'); return null; }
     var dCode = /^\s*D\s*(\d+)\b/i.exec(parts[0]), oCode = /^\s*O\s*(\d+)\b/i.exec(parts[1]);
-    var d, o, dName = afterCode(parts[0], "D"), oName = afterCode(parts[1], "O");
+    var d, o;
 
     if (dCode) {
       d = model.decisions.filter(function (x) { return x.code === parseInt(dCode[1], 10); })[0];
       if (!d) { issues.push(where + ": there is no decision variable D" + dCode[1] + " in the decisions file."); return null; }
-      if (dName && norm(dName) !== norm(d.label)) {
-        issues.push(where + ': D' + dCode[1] + ' is "' + d.label + '" in the decisions file, but this row says "' + dName + '".');
-        return null;
-      }
     } else {
       d = model.decisions.filter(function (x) { return norm(x.label) === norm(parts[0]); })[0];
       if (!d) { issues.push(where + ': there is no decision variable named "' + text(parts[0]) + '".'); return null; }
@@ -145,10 +143,6 @@ var ModelLoader = (function () {
     if (oCode) {
       o = d.options.filter(function (x) { return x.code === parseInt(oCode[1], 10); })[0];
       if (!o) { issues.push(where + ": " + d.label + " has no option O" + oCode[1] + "."); return null; }
-      if (oName && norm(oName) !== norm(o.label)) {
-        issues.push(where + ': O' + oCode[1] + ' of "' + d.label + '" is "' + o.label + '" in the decisions file, but this row says "' + oName + '".');
-        return null;
-      }
     } else {
       o = d.options.filter(function (x) { return norm(x.label) === norm(parts[1]); })[0];
       if (!o) { issues.push(where + ': "' + d.label + '" has no option named "' + text(parts[1]) + '".'); return null; }
@@ -206,6 +200,9 @@ var ModelLoader = (function () {
   function isUnfinished(model, label) {
     var parts = splitChoice(label);
     if (!parts) { return false; }
+    /* TEMPORARY: starter rows that say "Decision B: Option 2" or "D2: O1: Placeholder" are placeholders. */
+    if (IGNORE_PLACEHOLDERS && (/^\s*Decision\s+[A-Z]\s*$/i.test(parts[0]) ||
+        /placeholder/i.test(afterCode(parts[0], "D") + " " + afterCode(parts[1], "O")))) { return true; }
     var code = /^\s*D\s*(\d+)\b/i.exec(parts[0]);
     return model.decisions.some(function (d) {
       return IGNORE_UNFINISHED.some(function (n) { return norm(n) === norm(d.label); }) &&
