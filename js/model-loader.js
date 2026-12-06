@@ -24,8 +24,8 @@
    04-rules.xlsx   (one row per option)
      "Rule"               the decision and option, by code or by name. The code is the "#"
                           of the decision in the options file (D1, D2, ...) and the number of
-                          the option (O1 is "Option 1"). Examples: "D3: O2",
-                          "D3: O2: Top factors shown to staff", or just "Transparency: Top
+                          the option (O1 is "Option 1"). Examples: "D3-O2" or "D3: O2",
+                          "D3-O2: Top factors shown to staff", or just "Transparency: Top
                           factors shown to staff". Names written next to a code are for people
                           to read; the code only looks at D# and O#.
                           Never renumber decisions or options once rules use them.
@@ -34,7 +34,8 @@
      "Who gains and who loses"    optional, shown in the simulator.
 
    05-interactions.xlsx
-     "Applies when"       two or more lines like "D3: O1" or "Transparency: Black box".
+     "Applies when"       two or more lines like "D3-O1: Black box" ("D3: O1" works
+                          too) or "Transparency: Black box".
      "Extra effect"       same format as the rule effects.
      "Justification"      why the pair matters.
 
@@ -108,7 +109,8 @@ var ModelLoader = (function () {
   /* Splits a rule label into its decision part and its option part.
      Two lines: first line = decision, the rest = option. One line: split at the first colon. */
   function splitChoice(label) {
-    var t = text(label), nl = t.indexOf("\n");
+    /* "D1-O1" is the same as "D1: O1", so "D1-O1: Order of Arrival" works too. */
+    var t = text(label).replace(/^\s*(D\s*\d+)\s*[-–]\s*(O\s*\d+)/i, "$1: $2"), nl = t.indexOf("\n");
     if (nl >= 0) { return [t.slice(0, nl), t.slice(nl + 1)]; }
     var c = t.indexOf(":");
     return c >= 0 ? [t.slice(0, c), t.slice(c + 1)] : null;
@@ -121,8 +123,8 @@ var ModelLoader = (function () {
   }
 
   /* Finds a decision and option from a rule label. The label can use codes or names:
-       "D3: O2"                              codes only
-       "D3: O2: Top factors shown to staff"   code, with a name for humans (ignored)
+       "D3: O2" or "D3-O2"                   codes only
+       "D3-O2: Top factors shown to staff"    code, with a name for humans (ignored)
        "Transparency: Top factors shown to staff"                          names only
      When a code is given only the code is read. Any name written after it is for humans and
      is ignored, so a typo or an old name there can never break a row. */
