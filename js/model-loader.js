@@ -99,22 +99,26 @@ var ModelLoader = (function () {
 
   /* A dimension that matches "test" gets exactly this label and color on the gauges. */
   var LABEL_OVERRIDES = [
+    { test: /privacy/i, label: "Privacy Rights" },
     { test: /professional responsibility/i, label: "Professional Responsibility" }
   ];
 
-  /* The label shown on a gauge is the FIRST WORD of the dimension, for example
-     "Privacy, Data, and Digital Rights" -> "Privacy". Dimensions that start with the same
-     word share one label and one color. Returns the key of the category in model.categories. */
+  /* The label shown on a gauge comes from LABEL_OVERRIDES. A dimension with no entry there
+     uses its first word, for example "Equity and social justice" -> "Equity". Dimensions
+     with the same label share one color. Returns the key of the category in model.categories. */
   function categoryOf(dimension, categories) {
-    var word = text(dimension).split(/[\s,;:]+/)[0];
+    var dim = text(dimension);
+    var word = dim.split(/[\s,;:]+/)[0];
+    var colorOf = null;
     if (!word) { word = "Other"; }
-    /* Dimensions that need a different label than their first word. */
-    LABEL_OVERRIDES.forEach(function (o) { if (o.test.test(text(dimension))) { word = o.label; } });
+    for (var n = 0; n < LABEL_OVERRIDES.length; n++) {
+      if (LABEL_OVERRIDES[n].test.test(dim)) { word = LABEL_OVERRIDES[n].label; colorOf = LABEL_OVERRIDES[n].colorOf; break; }
+    }
     var key = word.toLowerCase();
     if (!categories[key]) {
-      var used = Object.keys(categories).filter(function (k) { return !KNOWN_COLORS[k]; }).length;
-      var c = KNOWN_COLORS[key] || EXTRA_COLORS[used % EXTRA_COLORS.length];
-      categories[key] = { label: word.charAt(0).toUpperCase() + word.slice(1), cls: "", color: c.color, bg: c.bg, fg: c.fg };
+      var used = Object.keys(categories).filter(function (k) { return !categories[k].fixed; }).length;
+      var c = KNOWN_COLORS[colorOf || key] || EXTRA_COLORS[used % EXTRA_COLORS.length];
+      categories[key] = { label: word.charAt(0).toUpperCase() + word.slice(1), cls: "", color: c.color, bg: c.bg, fg: c.fg, fixed: !!KNOWN_COLORS[colorOf || key] };
     }
     return key;
   }
