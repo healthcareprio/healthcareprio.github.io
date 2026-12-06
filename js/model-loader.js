@@ -97,17 +97,24 @@ var ModelLoader = (function () {
     { color: "#5b7083", bg: "#e4eaef", fg: "#3b4c5a" }
   ];
 
+  /* A dimension that matches "test" gets exactly this label and color on the gauges. */
+  var LABEL_OVERRIDES = [
+    { test: /professional responsibility/i, label: "Professional Responsibility" }
+  ];
+
   /* The label shown on a gauge is the FIRST WORD of the dimension, for example
      "Privacy, Data, and Digital Rights" -> "Privacy". Dimensions that start with the same
      word share one label and one color. Returns the key of the category in model.categories. */
   function categoryOf(dimension, categories) {
     var word = text(dimension).split(/[\s,;:]+/)[0];
     if (!word) { word = "Other"; }
+    /* Dimensions that need a different label than their first word. */
+    LABEL_OVERRIDES.forEach(function (o) { if (o.test.test(text(dimension))) { word = o.label; } });
     var key = word.toLowerCase();
     if (!categories[key]) {
       var used = Object.keys(categories).filter(function (k) { return !KNOWN_COLORS[k]; }).length;
       var c = KNOWN_COLORS[key] || EXTRA_COLORS[used % EXTRA_COLORS.length];
-      categories[key] = { label: word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(), cls: "", color: c.color, bg: c.bg, fg: c.fg };
+      categories[key] = { label: word.charAt(0).toUpperCase() + word.slice(1), cls: "", color: c.color, bg: c.bg, fg: c.fg };
     }
     return key;
   }
