@@ -90,7 +90,7 @@
         '" stroke-dasharray="' + CIRC + '" stroke-dashoffset="' + CIRC + '" transform="rotate(-90 50 50)"/>' +
         '<text class="val" id="v-' + i.id + '" x="50" y="58" text-anchor="middle">50</text></svg>' +
         "<b>" + esc(i.label) + '</b><span class="delta" id="d-' + i.id + '" aria-live="polite"></span>' +
-        '<span class="tag ' + cat.cls + '">' + cat.label.split(" and ")[0] + "</span></div>";
+        '<span class="tag ' + cat.cls + '"' + (cat.bg ? ' style="background:' + cat.bg + ";color:" + cat.fg + '"' : "") + ">" + esc(cat.label.split(" and ")[0]) + "</span></div>";
     }).join("");
   }
 

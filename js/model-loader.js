@@ -82,12 +82,34 @@ var ModelLoader = (function () {
     return fallback === undefined ? -1 : fallback;
   }
 
-  function categoryOf(dimension) {
-    var t = norm(dimension);
-    if (/equity/.test(t)) { return "equity"; }
-    if (/governance/.test(t)) { return "gov"; }
-    if (/sustainab|computing/.test(t)) { return "sus"; }
-    return "other";
+  /* Colors for the dimension labels. The three the assignment requires keep their own color;
+     any other dimension takes the next color in EXTRA_COLORS. */
+  var KNOWN_COLORS = {
+    equity: { color: "#0f7f8c", bg: "#dff1f1", fg: "#0a5f6b" },
+    governance: { color: "#2f6db5", bg: "#e1ebf8", fg: "#214f8a" },
+    computing: { color: "#3c9a5f", bg: "#e0f1e6", fg: "#27693f" },
+    sustainability: { color: "#3c9a5f", bg: "#e0f1e6", fg: "#27693f" }
+  };
+  var EXTRA_COLORS = [
+    { color: "#c98a1b", bg: "#f6e9d2", fg: "#7a5410" },
+    { color: "#7b5ea7", bg: "#ece5f5", fg: "#523a78" },
+    { color: "#c0506b", bg: "#f8e1e7", fg: "#8a2f47" },
+    { color: "#5b7083", bg: "#e4eaef", fg: "#3b4c5a" }
+  ];
+
+  /* The label shown on a gauge is the FIRST WORD of the dimension, for example
+     "Privacy, Data, and Digital Rights" -> "Privacy". Dimensions that start with the same
+     word share one label and one color. Returns the key of the category in model.categories. */
+  function categoryOf(dimension, categories) {
+    var word = text(dimension).split(/[\s,;:]+/)[0];
+    if (!word) { word = "Other"; }
+    var key = word.toLowerCase();
+    if (!categories[key]) {
+      var used = Object.keys(categories).filter(function (k) { return !KNOWN_COLORS[k]; }).length;
+      var c = KNOWN_COLORS[key] || EXTRA_COLORS[used % EXTRA_COLORS.length];
+      categories[key] = { label: word.charAt(0).toUpperCase() + word.slice(1).toLowerCase(), cls: "", color: c.color, bg: c.bg, fg: c.fg };
+    }
+    return key;
   }
 
   /* "Accountability -15" lines -> { c2: -15 }. Problems are added to issues. */
@@ -161,7 +183,7 @@ var ModelLoader = (function () {
       if (!label) { return; }
       model.indicators.push({
         id: "c" + (model.indicators.length + 1), label: label,
-        category: categoryOf(row[cDim]), meaning: isBlank(row[cMeaning]) ? "" : text(row[cMeaning])
+        category: categoryOf(row[cDim], model.categories), meaning: isBlank(row[cMeaning]) ? "" : text(row[cMeaning])
       });
     });
   }
@@ -271,7 +293,7 @@ var ModelLoader = (function () {
       readSheet(FILES.decisions), readSheet(FILES.indicators), readSheet(FILES.rules), readSheet(FILES.interactions)
     ]).then(function (s) {
       var issues = [];
-      var model = { baseline: demo.baseline, categories: demo.categories, indicators: [], decisions: [], interactions: [] };
+      var model = { baseline: demo.baseline, categories: {}, indicators: [], decisions: [], interactions: [] };
       buildIndicators(s[1], model, issues);
       buildDecisions(s[0], model, issues);
       if (!model.indicators.length || !model.decisions.length) {
