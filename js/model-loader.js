@@ -53,6 +53,11 @@ var ModelLoader = (function () {
     interactions: "assets/tables/05-interactions.xlsx"
   };
 
+  /* TEMPORARY: decisions listed here are still being written, so their problems are not
+     reported on the Simulator page. Their options still show; they just have no effect yet.
+     Remove the name from this list (use [] when empty) once the decision is finished. */
+  var IGNORE_UNFINISHED = ["Where it runs"];
+
   function text(v) { return String(v === undefined || v === null ? "" : v).replace(/\r/g, "").trim(); }
   function isBlank(v) { var t = text(v); return t === "" || /^to be added$/i.test(t); }
   function norm(v) { return text(v).replace(/\s+/g, " ").toLowerCase(); }
@@ -197,6 +202,17 @@ var ModelLoader = (function () {
     });
   }
 
+  /* True if a rule or interaction label points at a decision listed in IGNORE_UNFINISHED. */
+  function isUnfinished(model, label) {
+    var parts = splitChoice(label);
+    if (!parts) { return false; }
+    var code = /^\s*D\s*(\d+)\b/i.exec(parts[0]);
+    return model.decisions.some(function (d) {
+      return IGNORE_UNFINISHED.some(function (n) { return norm(n) === norm(d.label); }) &&
+        (code ? d.code === parseInt(code[1], 10) : norm(d.label) === norm(parts[0]));
+    });
+  }
+
   function buildRules(sheet, model, issues) {
     var cRule = findCol(sheet.head, /^rule/i, 0);
     var cEffect = findCol(sheet.head, /effect/i, 1);
@@ -204,6 +220,7 @@ var ModelLoader = (function () {
     sheet.rows.forEach(function (row, n) {
       if (isBlank(row[cRule])) { return; }
       var where = "04-rules.xlsx, row " + (n + 2);
+      if (isUnfinished(model, row[cRule])) { return; }
       var choice = findChoice(model, row[cRule], issues, where);
       if (!choice) { return; }
       choice.option.effects = parseEffects(row[cEffect], model.indicators, issues, where);
@@ -211,6 +228,7 @@ var ModelLoader = (function () {
       choice.option.hasRule = true;
     });
     model.decisions.forEach(function (d) {
+      if (IGNORE_UNFINISHED.some(function (n) { return norm(n) === norm(d.label); })) { return; }
       d.options.forEach(function (o) {
         if (!o.hasRule) { issues.push('04-rules.xlsx has no rule for "' + d.label + ": " + o.label + '".'); }
       });
@@ -226,6 +244,7 @@ var ModelLoader = (function () {
       var where = "05-interactions.xlsx, row " + (n + 2);
       var lines = text(row[cWhen]).split(/\n/).map(function (l) { return text(l).replace(/,$/, ""); }).filter(Boolean);
       if (lines.length === 1) { lines = lines[0].split(/,\s*(?=[^,:]+:)/); }
+      if (lines.some(function (l) { return isUnfinished(model, l); })) { return; }
       var when = [], ok = true;
       lines.forEach(function (l) {
         var c = findChoice(model, l, issues, where);
