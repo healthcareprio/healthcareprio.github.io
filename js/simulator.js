@@ -108,9 +108,23 @@
       } else if (!prev) { d.textContent = ""; }
     });
     prev = r.scores;
-    document.getElementById("why").innerHTML = table(["Cause", "Effect on the indicators"], r.why, ["cause", "result"]);
-    document.getElementById("who").innerHTML = table(["Decision", "Who gains and who loses"], r.who, ["decision", "text"]);
-    document.getElementById("trade").innerHTML = table(["Measure", "Result"], r.trade, ["measure", "result"]);
+    show("why", table(["Cause", "Effect on the indicators"], r.why, ["cause", "result"]));
+    show("who", table(["Decision", "Who gains and who loses"], r.who, ["decision", "text"]));
+    show("trade", table(["Measure", "Result"], r.trade, ["measure", "result"]));
+  }
+
+  /* Fills a results table. If its content changed, it flashes briefly, because the tables
+     are often below the screen while the options are being clicked. */
+  function show(id, html) {
+    var el = document.getElementById(id);
+    var changed = el.innerHTML !== "" && el.innerHTML !== html;
+    el.innerHTML = html;
+    if (changed) {
+      var box = el.firstChild;
+      box.classList.remove("flash");
+      void box.offsetWidth;
+      box.classList.add("flash");
+    }
   }
 
   /* Tells the team when rows in the Excel tables could not be used as written.

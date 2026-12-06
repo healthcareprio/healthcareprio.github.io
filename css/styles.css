@@ -175,6 +175,10 @@ section { padding: 76px 0; }
 /* "Why the scores changed" has two columns, so they share the width equally. */
 #why table { table-layout: fixed; }
 #why th, #why td:first-child { width: 50%; white-space: normal; }
+/* A results table flashes when its content changes. */
+@keyframes flash { from { background: #d9f0ee; } to { background: #fff; } }
+.results .table-wrap.flash { animation: flash 1.1s ease-out; }
+@media (prefers-reduced-motion: reduce) { .results .table-wrap.flash { animation: none; } }
 .effect-list { list-style: none; margin: 0; padding: 0; }
 .effect-list li { padding: 1px 0; }
 td ul { margin: .35em 0 .8em; padding-left: 1.2em; }
