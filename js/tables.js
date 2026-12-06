@@ -3,6 +3,7 @@
    Usage in any page (load assets/vendor/xlsx.full.min.js and site.js first):
        <div data-table="assets/tables/04-rules.xlsx"></div>
    Add data-columns="3" to the div to show only the first 3 columns.
+   Empty columns at the right end of the sheet are ignored.
 
    How the Excel files are read:
      - Only the FIRST sheet is used. Row 1 is the header row.
@@ -69,7 +70,15 @@
       }
       if (!empty) { rows.push(row); }
     }
-    return rows.length > 1 ? { head: rows[0], rows: rows.slice(1) } : null;
+    if (rows.length < 2) { return null; }
+    /* Excel often keeps formatted but empty columns after the real ones. Drop columns on the
+       right that are empty in every row, so they do not take up space on the page. */
+    var last = 0;
+    rows.forEach(function (row) {
+      for (var c = row.length - 1; c >= 0; c--) { if (row[c] !== "") { last = Math.max(last, c); break; } }
+    });
+    rows = rows.map(function (row) { return row.slice(0, last + 1); });
+    return { head: rows[0], rows: rows.slice(1) };
   }
 
   function render(el, t) {
