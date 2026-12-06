@@ -196,6 +196,8 @@ Use the exact decision, option, and indicator names everywhere, and avoid commas
 
 Every table on the site is an Excel file in `assets/tables/`. You edit the file in Excel, upload it to the GitHub repository, and the page updates. No HTML changes are needed.
 
+The team now edits these files in a shared Google Drive and copies them into the repository with a script. See [Sync the Excel tables from the shared Google Drive](#sync-the-excel-tables-from-the-shared-google-drive). The manual steps below still work if the script is not set up.
+
 | File                                        | Page                | Content                                       |
 | ------------------------------------------- | ------------------- | --------------------------------------------- |
 | `02-decision-variables-options.xlsx`        | Simulator           | The decision variables and their options      |
@@ -273,6 +275,101 @@ Follow these rules so the website can read your changes:
 
 The flow diagram on the How the Model Works page is `assets/diagrams/decisions-to-consequences.drawio`. Open it at [app.diagrams.net](https://app.diagrams.net), edit it, then export it as SVG to `assets/diagrams/decisions-to-consequences.svg`.
 
+## Sync the Excel tables from the shared Google Drive
+
+The team edits the Excel files in a shared Google Drive. The Drive is the master copy. A script copies the files from the Drive into `assets/tables/` in this repository, so nobody has to upload them by hand.
+
+### How it works
+
+- The sync copies in one direction only: Drive to repository. A file that is new or different on the Drive replaces the repository copy. Edits made directly to the Excel files in the repository are overwritten, so always edit the files on the Drive.
+- It only looks at `.xlsx` files in the Drive `tables` folder.
+- It never deletes anything. If the Drive cannot be reached (signed out, offline, drive not mounted, access lost), it logs an access problem and changes nothing. A Drive folder that suddenly looks empty is treated the same way.
+- It does not commit or push. After a sync, the changed files appear in Git. Review them, then commit and push as usual.
+- It runs at 9:00 AM and 3:00 PM Singapore time, on one computer that has the Drive mounted. The computer must be on and signed in. If it was off at a scheduled time, the sync runs when the computer is back on.
+
+| File                              | Purpose                                                       |
+| --------------------------------- | ------------------------------------------------------------- |
+| `scripts/sync-tables.ps1`         | Copies the changed Excel files from the Drive into the repo   |
+| `scripts/install-sync-task.ps1`   | Sets up, tests, or removes the daily Windows scheduled task   |
+| `scripts/sync-tables.log`         | Log of every sync (created on first run, not committed)       |
+
+### Before you start
+
+- Install Google Drive for desktop and sign in, so the shared folder is available as a drive letter (for example `H:`).
+- Make sure the newest Excel files are on the Drive before the first sync. The sync overwrites the repository copies, so a file that is older on the Drive replaces a newer one in the repository.
+- Close any Excel file that is open in the repository folder.
+
+### Set up the schedule (once)
+
+1. Open `scripts/sync-tables.ps1` and check that the default `-Source` path matches where the Drive `tables` folder appears on your computer. The path looks like this:
+
+   ```text
+   H:\.shortcut-targets-by-id\<folder-id>\IS201\02-Final\tables
+   ```
+
+   If your drive letter or folder differs, change the `$Source` default in that file, or pass `-Source` when you run it.
+
+2. Open PowerShell in the repository folder and run:
+
+   ```powershell
+   .\scripts\install-sync-task.ps1
+   ```
+
+   If PowerShell says that running scripts is disabled, run this once and try again:
+
+   ```powershell
+   Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+   ```
+
+3. Test it right away:
+
+   ```powershell
+   .\scripts\install-sync-task.ps1 -RunNow
+   ```
+
+4. Open `scripts/sync-tables.log`. You should see `Updated <file>` for each copied file, or nothing new if the files already match.
+
+The scheduled task runs under your own Windows account. It does not need administrator rights.
+
+### Everyday use
+
+1. Teammates edit the Excel files in the shared Drive.
+2. At 9:00 AM or 3:00 PM Singapore time, the files are copied into `assets/tables/`.
+3. Run `git status`, review the changed Excel files, then commit and push.
+
+To sync immediately without waiting for the schedule, run:
+
+```powershell
+.\scripts\sync-tables.ps1
+```
+
+To keep a window open and sync at chosen times instead of using the scheduled task:
+
+```powershell
+.\scripts\sync-tables.ps1 -At 09:00,15:00
+```
+
+### Change or remove the schedule
+
+| To do this                | Run                                                           |
+| ------------------------- | ------------------------------------------------------------- |
+| Use different times       | `.\scripts\install-sync-task.ps1 -Times 08:00,12:00,17:00`    |
+| Pause the schedule        | `Disable-ScheduledTask -TaskName "Healthcare Prio - sync Excel tables"` |
+| Resume the schedule       | `Enable-ScheduledTask -TaskName "Healthcare Prio - sync Excel tables"`  |
+| Remove the schedule       | `.\scripts\install-sync-task.ps1 -Remove`                      |
+
+Times are in Singapore time. If the computer's time zone or daylight saving time changes, run the installer again.
+
+### Troubleshooting
+
+| Log message or problem                                      | Likely cause                                   | Fix                                                                   |
+| ----------------------------------------------------------- | ---------------------------------------------- | --------------------------------------------------------------------- |
+| `Cannot reach the shared Drive folder`                      | Signed out of Drive, offline, or lost access   | Sign in to Google Drive for desktop and check the drive letter        |
+| `The Drive folder shows no Excel files`                     | The Drive is still loading, or access was lost | Wait and check again. Nothing was changed or deleted                  |
+| `Skipped <file>: ... being used by another process`         | The file is open in Excel                      | Close it. The next run copies it                                      |
+| Old content came back after a sync                          | The Drive copy was older than the repo copy    | Restore with `git checkout -- assets/tables/<file>`, then fix the Drive copy |
+| Nothing happens at 9:00 AM or 3:00 PM                       | The computer was off or signed out             | Sign in. The missed run starts by itself. Check the log               |
+
 ## Project structure
 
 | Path                                                                   | Purpose                                                |
@@ -285,6 +382,7 @@ The flow diagram on the How the Model Works page is `assets/diagrams/decisions-t
 | `js/simulator.js`                                                      | Simulator interface and calculation engine             |
 | `js/tables.js`                                                         | Loads the Excel tables and renders them as HTML        |
 | `assets/tables/`                                                       | Excel source for every table                           |
+| `scripts/`                                                             | Scripts that sync the Excel tables from the shared Drive |
 | `assets/vendor/`                                                       | SheetJS library that reads the Excel files             |
 | `docs/images/`                                                         | Screenshots used in this README                        |
 | `assets/diagrams/`                                                     | Diagram sources (`.drawio`) and exports (`.svg`)       |
