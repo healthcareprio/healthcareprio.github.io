@@ -208,6 +208,7 @@ td a { font-weight: 600; word-break: break-word; }
 /* Column widths for the model tables (the class comes from the .md file name). */
 .t-04-rules table, .t-05-interactions table { table-layout: fixed; min-width: 0; }
 .t-04-rules th, .t-04-rules td, .t-05-interactions th, .t-05-interactions td { overflow-wrap: anywhere; padding-left: 12px; padding-right: 12px; }
+.t-04-rules .seg:not(:last-child) { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #d5dbe1; }
 .t-04-rules th, .t-05-interactions th { letter-spacing: .03em; font-size: .72rem; }
 .t-04-rules th:nth-child(1) { width: 12%; }
 .t-04-rules th:nth-child(2) { width: 17%; }

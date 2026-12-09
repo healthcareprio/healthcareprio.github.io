@@ -81,6 +81,37 @@
     return { head: rows[0], rows: rows.slice(1) };
   }
 
+  /* Extra layout for the rules table only. The Excel file is not changed.
+     - Rule: the decision line and the option line are shown as two parts with a divider.
+     - Who gains and who loses, How the weight was set: each paragraph (separated by a blank
+       line in the cell) is a part with a divider. "Gains:" and "Loses:" are bold, and so is the
+       start of each weight paragraph, for example "Fairness of access -5:". */
+  function formatRules(t) {
+    function parts(html, splitter, boldStart) {
+      return html.split(splitter).map(function (p) { return p.replace(/^(<br>|\s)+|(<br>|\s)+$/g, ""); })
+        .filter(function (p) { return p !== ""; })
+        .map(function (p) { return '<div class="seg">' + (boldStart ? boldStart(p) : p) + "</div>"; }).join("");
+    }
+    var BLANK = /(?:<br>\s*){2,}/;
+    var kinds = t.head.map(function (h) {
+      h = h.replace(/<[^>]*>/g, "").trim().toLowerCase();
+      return h === "rule" ? "rule" : h === "who gains and who loses" ? "who" : h === "how the weight was set" ? "weight" : "";
+    });
+    t.rows = t.rows.map(function (row) {
+      return row.map(function (cell, i) {
+        if (kinds[i] === "rule") { return parts(cell, /<br>/); }
+        if (kinds[i] === "who") {
+          return parts(cell, BLANK, function (p) { return p.replace(/^(Gains|Loses):/i, "<strong>$1:</strong>"); });
+        }
+        if (kinds[i] === "weight") {
+          return parts(cell, BLANK, function (p) { return p.replace(/^(.*?[+\-−–]\s*\d+(?:\.\d+)?:)/, "<strong>$1</strong>"); });
+        }
+        return cell;
+      });
+    });
+    return t;
+  }
+
   function render(el, t) {
     /* data-columns="3" shows only the first 3 columns of the file. */
     var limit = parseInt(el.getAttribute("data-columns"), 10);
@@ -88,6 +119,7 @@
       t = { head: t.head.slice(0, limit), rows: t.rows.map(function (r) { return r.slice(0, limit); }) };
     }
     var name = el.getAttribute("data-table").split("/").pop().replace(/\.xlsx$/, "");
+    if (name === "04-rules") { t = formatRules(t); }
     el.innerHTML = '<div class="table-wrap t-' + esc(name) + '"><table><thead><tr>' +
       t.head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" +
       t.rows.map(function (r) {
