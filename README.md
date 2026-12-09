@@ -327,6 +327,12 @@ The team edits the Excel files in a shared Google Drive. The Drive is the master
    .\scripts\install-sync-task.ps1 -RunNow
    ```
 
+   **If you are using WSL:** Run this from the repository folder in a WSL terminal. The repository must be on the Windows drive (for example `/mnt/c/Git/...`).
+
+   ```bash
+   powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$(wslpath -w scripts/install-sync-task.ps1)" -RunNow
+   ```
+
 4. Open `scripts/sync-tables.log`. You should see `Updated <file>` for each copied file, or nothing new if the files already match.
 
 The scheduled task runs under your own Windows account. It does not need administrator rights.
