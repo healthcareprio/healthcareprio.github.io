@@ -25,6 +25,14 @@
     }).join("") + "</ul>";
   }
 
+  /* Puts "Gains:" and "Loses:" in separate paragraphs, with the labels in bold. */
+  function whoText(text) {
+    var parts = esc(text || "Not described yet.").split(/\s*(?=Loses:)/);
+    return parts.map(function (p) {
+      return '<div class="seg">' + p.trim().replace(/^(Gains:|Loses:)/, "<strong>$1</strong>") + "</div>";
+    }).join("");
+  }
+
   /* Pure function: state in, scores and explanation rows out. */
   function calculate() {
     var scores = {}, why = [], who = [];
@@ -34,7 +42,7 @@
       var o = optionOf(d, state[d.id]);
       Object.keys(o.effects).forEach(function (k) { scores[k] += o.effects[k]; });
       why.push({ cause: esc(d.label) + " ➜ " + esc(o.label), result: effectText(o.effects) });
-      who.push({ decision: esc(d.label), text: esc(o.who || "Not described yet.") });
+      who.push({ decision: esc(d.label), text: whoText(o.who) });
     });
 
     var fired = [];
@@ -42,12 +50,16 @@
       var on = ix.when.every(function (c) { return state[c[0]] === c[1]; });
       if (!on) { return; }
       Object.keys(ix.effects).forEach(function (k) { scores[k] += ix.effects[k]; });
+      var combo = ix.when.map(function (c) {
+        var d = MODEL.decisions.filter(function (x) { return x.id === c[0]; })[0];
+        return esc(optionOf(d, c[1]).label);
+      }).join(" + ");
       fired.push({
-        cause: '<span class="ix-tag">Interaction ' + (n + 1) + "</span>",
+        cause: "Interaction " + (n + 1) + ": " + combo,
         result: effectText(ix.effects) + '<p class="ix-why">' + esc(ix.why) + "</p>"
       });
     });
-    why = fired.concat(why);
+    if (fired.length) { why = why.concat([{ section: "Interactions" }], fired); }
 
     Object.keys(scores).forEach(function (k) { scores[k] = Math.max(0, Math.min(100, scores[k])); });
 
@@ -64,6 +76,7 @@
   function table(head, rows, keys) {
     return '<div class="table-wrap"><table><thead><tr>' + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") +
       "</tr></thead><tbody>" + rows.map(function (r) {
+        if (r.section) { return '<tr class="sub-row"><td colspan="' + keys.length + '">' + r.section + "</td></tr>"; }
         return "<tr>" + keys.map(function (k) { return "<td>" + r[k] + "</td>"; }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>";
   }

@@ -167,7 +167,7 @@ section { padding: 76px 0; }
 .delta { display: block; min-height: 1.2em; font-size: .78rem; font-weight: 700; color: transparent; }
 .delta.up { color: #25774a; }
 .delta.down { color: #b3402f; }
-.results { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
+.results { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: stretch; }
 .results-col { display: grid; gap: 44px; }
 .results .table-wrap, .gauge { transition: transform .2s ease, box-shadow .2s ease; }
 .results .table-wrap:hover, .gauge:hover { transform: translateY(-4px); box-shadow: 0 2px 4px rgba(11, 37, 64, .06), 0 14px 32px rgba(11, 37, 64, .12); }
@@ -177,6 +177,14 @@ section { padding: 76px 0; }
 /* "Why the scores changed" has two columns, so they share the width equally. */
 #why table { table-layout: fixed; }
 #why th, #why td:first-child { width: 50%; white-space: normal; }
+/* On wide screens the left table stretches to the height of the two right tables. */
+.results-left { display: flex; flex-direction: column; }
+.results-left #why { flex: 1; }
+.results-left #why .table-wrap { height: 100%; }
+.results-left #why table { height: 100%; }
+#why .sub-row td { background: #f3f6f8; font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #5a6b7b; white-space: normal; width: auto; }
+#why .ix-why { margin: 6px 0 0; color: #5a6b7b; font-weight: 400; }
+#who .seg:not(:last-child) { padding-bottom: 12px; margin-bottom: 12px; border-bottom: 1px solid #d5dbe1; }
 /* A results table flashes when its content changes. */
 @keyframes flash { from { background: #d9f0ee; } to { background: #fff; } }
 .results .table-wrap.flash { animation: flash 1.1s ease-out; }
