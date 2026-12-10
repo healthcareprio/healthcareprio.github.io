@@ -373,3 +373,9 @@ td a { font-weight: 600; word-break: break-word; }
 .t-46-notes-interaction-example th:nth-child(2) { width: 24%; }
 .t-46-notes-interaction-example th:nth-child(3) { width: 21%; }
 .t-46-notes-interaction-example th:nth-child(4) { width: 42%; }
+
+/* Link under the long rules table that jumps back to the top of that table. */
+#rules-table { scroll-margin-top: 92px; }
+.back-top { margin: 14px 0 0; text-align: right; font-weight: 600; }
+.back-top a { color: var(--teal-dark, #0f6b66); text-decoration: none; }
+.back-top a:hover { text-decoration: underline; }
