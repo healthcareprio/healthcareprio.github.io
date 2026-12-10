@@ -141,10 +141,10 @@ section { padding: 76px 0; }
 .panel-head small { color: var(--muted); }
 .decision { border: 0; padding: 18px 0; margin: 0; border-top: 1px solid var(--line); }
 .decision:first-of-type { border-top: 0; padding-top: 0; }
-.decision legend { padding: 0; font-weight: 700; font-size: 1.02rem; float: left; width: auto; margin: 0 16px 12px 0; }
-.decision .hint { float: right; text-align: right; max-width: 52%; color: var(--muted); font-size: .88rem; margin: 2px 0 12px; }
+.decision legend { padding: 0; font-weight: 700; font-size: 1.02rem; float: left; width: 100%; margin-bottom: 4px; }
+.decision .hint { clear: both; color: var(--muted); font-size: .88rem; margin: 0 0 12px; }
 .options { clear: both; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-@media (max-width: 480px) { .options { grid-template-columns: 1fr; } .decision legend, .decision .hint { float: none; max-width: none; text-align: left; margin-right: 0; } .decision .hint { margin: 0 0 12px; } }
+@media (max-width: 480px) { .options { grid-template-columns: 1fr; } }
 .opt { position: relative; }
 .opt label { height: 100%; }
 .opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; margin: 0; width: 100%; height: 100%; }
