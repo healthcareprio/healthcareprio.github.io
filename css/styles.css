@@ -85,8 +85,6 @@ p { margin: 0 0 1em; }
 section { padding: 76px 0; }
 .sec-head { max-width: 700px; margin-bottom: 36px; }
 .sec-head p { color: var(--ink-soft); font-size: 1.05rem; }
-.divider-top { padding-top: 0; }
-.divider-top > .wrap { border-top: 1px solid #aebbc6; padding-top: 76px; }
 .band { background: #fff; border-block: 1px solid var(--line); }
 .band-dark { background: var(--navy); color: #fff; }
 .band-dark .sec-head p, .band-dark p { color: #bcd0e2; }
