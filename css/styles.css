@@ -133,8 +133,16 @@ section { padding: 76px 0; }
 .crumbs { font-size: .85rem; color: var(--muted); margin-bottom: 12px; }
 
 /* ---------- Simulator ---------- */
-.sim { display: grid; grid-template-columns: 1.05fr .95fr; gap: 26px; align-items: start; }
+.sim { display: grid; grid-template-columns: 1.2fr .8fr; gap: 26px; align-items: start; }
 .sim-col-sticky { position: sticky; top: 88px; }
+/* On wide screens the two panels have the same height. The gauges share the extra space. */
+@media (min-width: 961px) {
+  .sim { align-items: stretch; }
+  .sim-col-sticky { position: static; display: flex; }
+  .sim-col-sticky > .panel { flex: 1; display: flex; flex-direction: column; }
+  .sim-col-sticky .gauges { flex: 1; grid-auto-rows: 1fr; }
+  .sim-col-sticky .gauge { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+}
 .panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 26px; }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
 .panel-head h2 { font-size: 1.2rem; margin: 0; }
@@ -156,7 +164,7 @@ section { padding: 76px 0; }
 .opt input:checked + label { border-color: var(--teal); background: var(--teal-tint); }
 .opt input:checked + label::before { border-color: var(--teal); background: radial-gradient(circle, var(--teal) 0 45%, #fff 50%); }
 .opt input:focus-visible + label { outline: 3px solid #7cc7cf; outline-offset: 2px; }
-.gauges { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.gauges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
 .gauge { text-align: center; padding: 14px 6px 10px; border: 1px solid var(--line); border-radius: 14px; background: #fbfdfe; }
 .gauge svg { width: 96px; height: 96px; margin: 0 auto 6px; }
 .gauge .ring-bg { stroke: #e5edf2; }
