@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="css/styles.css?v=63">
+  <link rel="stylesheet" href="css/styles.css?v=64">
 </head>
 <body data-page="home">
 <main id="main">
@@ -57,23 +57,30 @@
         resources. Artificial intelligence offers new ways to support these decisions, but its adoption raises ethical questions
         about how care is prioritized and how different stakeholders are affected.</p>
       </div>
-      <div class="grid g3">
-        <div class="card card-lift">
-          <div class="icon-chip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-          <h3>Context</h3>
-          <p>Public hospitals face high patient demand and limited resources, making patient prioritization a challenging decision.</p>
-        </div>
-        <div class="card card-lift">
-          <div class="icon-chip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg></div>
-          <h3>Societal significance</h3>
-          <p>The use of AI in healthcare raises ethical concerns about fairness, accountability, patient safety and public trust.</p>
-        </div>
-        <div class="card card-lift">
-          <div class="icon-chip"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-4 3-6 6.5-6s6 2 6.5 6M16 5a3.5 3.5 0 010 7M18 14c2 .6 3.3 2.6 3.5 6"/></svg></div>
-          <h3>Affected stakeholders</h3>
-          <p>Patients, healthcare professionals, hospital administrators, technology providers and the wider community.</p>
-        </div>
+      <div class="rules-text">
+        <h3>Context</h3>
+        <p>This scenario takes place in the emergency department of San Isidro General Hospital (fictional), a public hospital in Metro Manila that has started using a hypothetical AI tool that gives each waiting patient a priority score after the usual triage. Its emergency department often holds about twice the patients it was built for (hypothetical figures), like real public hospital emergency rooms that routinely run at two to three times their capacity ("Critical overcapacity," 2025) and surge further after typhoons (Villanueva, 2024). With one nurse often caring for 20 patients (Philippine Daily Inquirer, 2025), the hospital must decide:</p>
+        <ol class="rule-list">
+          <li>how far to trust the score,</li>
+          <li>what data to feed it,</li>
+          <li>who checks it, and</li>
+          <li>who answers when it is wrong.</li>
+        </ol>
+        <p>The pressure on emergency departments is real and measurable:</p>
+        <ul class="rule-list">
+          <li>Crowded emergency departments put patients at risk, since crowding has been linked to worse outcomes (Agostinho et al., 2026).</li>
+          <li>This pressure is one reason hospitals are turning to AI to help sort patients (El Arab &amp; Al Moosa, 2025).</li>
+          <li>At one public hospital in the Philippines, non-urgent patients waited a little over 4 hours on average, and most of them had no work (Jardeleza &amp; Verendia, 2018).</li>
+          <li>The country remains short of up to 190,000 nurses (The Philippine Star, 2026).</li>
+        </ul>
+
+        <h3>Societal significance</h3>
+        <p>These gaps run against the Universal Health Care Act, which promises every Filipino access to quality care without financial hardship and gives priority to those who cannot afford it (Republic Act No. 11223, 2019). Public hospitals are where many of these patients turn for emergency care. An AI ranking tool may look like an answer to too many patients and too few staff, but in a public hospital its design also shapes who gets timely care, how much people trust public services, and whether technology narrows or widens existing gaps in access.</p>
+
+        <h3>Affected stakeholders</h3>
+        <p>Because the UHC Act gives priority to those who cannot afford care (Republic Act No. 11223, 2019), how the AI ranking tool is used affects not only the people inside the emergency department but everyone responsible for keeping that promise.</p>
       </div>
+      <div data-table="assets/tables/10-home-stakeholders.xlsx"></div>
     </div>
   </section>
 
@@ -132,6 +139,8 @@
 </main>
 
 <script src="js/site.js?v=20"></script>
+<script src="assets/vendor/xlsx.full.min.js"></script>
+<script src="js/tables.js?v=23"></script>
 <script>
   document.getElementById("team").innerHTML = TEAM.map(function (name) {
     return '<div class="card card-lift person"><div class="avatar" aria-hidden="true">' + initials(name) + "</div><h3>" + esc(name) + "</h3></div>";
