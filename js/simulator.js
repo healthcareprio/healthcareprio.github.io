@@ -59,6 +59,7 @@
         result: effectText(ix.effects) + '<p class="ix-why">' + esc(ix.why) + "</p>"
       });
     });
+    why = [{ section: "Rules" }].concat(why);
     if (fired.length) { why = why.concat([{ section: "Interactions" }], fired); }
 
     Object.keys(scores).forEach(function (k) { scores[k] = Math.max(0, Math.min(100, scores[k])); });
