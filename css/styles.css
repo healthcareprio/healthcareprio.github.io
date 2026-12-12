@@ -407,9 +407,9 @@ td a { font-weight: 600; word-break: break-word; }
 .collapsible .collapsible-btn { background: var(--teal); border-color: var(--teal); color: #fff; }
 .collapsible .collapsible-btn:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
 
-/* Project video section on Home: white, with a clear gray line before and after it. The lines are
-   drawn once, on the borders it shares with the neighboring white sections. */
-.band + .video-band { border-top: 0; }
-.video-band { border-bottom: 0; }
-.band:has(+ .video-band) { border-bottom-color: #c3ccd5; }
-.video-band + .band { border-top-color: #c3ccd5; }
+/* Colored call-to-action block on Home (View on GitHub). */
+.cta-block-section { padding: 48px 0; }
+.cta-block { background: var(--teal-dark); color: #fff; border-radius: 8px; padding: 36px 44px; }
+.cta-block h2 { color: #fff; font-size: 1.7rem; margin: 0 0 .3em; }
+.cta-block p { margin: 0; color: #e3f2f2; font-size: 1.05rem; }
+@media (max-width: 760px) { .cta-block { padding: 28px 24px; } }
