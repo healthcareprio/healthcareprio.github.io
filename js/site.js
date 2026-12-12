@@ -44,7 +44,7 @@ function esc(s) {
 
   var navLinks = NAV.map(function (n) {
     return '<a href="' + n.href + '"' + (n.id === page ? ' aria-current="page"' : "") + ">" + n.label + "</a>";
-  }).join("");
+  }).join("") + '<a href="' + SITE.repo + '" target="_blank" rel="noopener">GitHub</a>';
 
   var brand = function (href) {
     return '<a class="brand" href="' + href + '" aria-label="' + SITE.name + ' home">' + mark +

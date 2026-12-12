@@ -406,10 +406,3 @@ td a { font-weight: 600; word-break: break-word; }
 /* The view and close buttons are filled green so they are easy to spot. */
 .collapsible .collapsible-btn { background: var(--teal); border-color: var(--teal); color: #fff; }
 .collapsible .collapsible-btn:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
-
-/* Colored call-to-action block on Home (View on GitHub). */
-.cta-block-section { padding: 48px 0; background: #fff; }
-.cta-block { background: #4f5b67; color: #fff; border-radius: 8px; padding: 36px 44px; }
-.cta-block h2 { color: #fff; font-size: 1.7rem; margin: 0 0 .3em; }
-.cta-block p { margin: 0; color: #e6ebf0; font-size: 1.05rem; }
-@media (max-width: 760px) { .cta-block { padding: 28px 24px; } }
