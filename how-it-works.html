@@ -116,7 +116,15 @@
         <h2>When decisions depend on each other</h2>
         <p>An interaction changes an indicator only when two specific choices are made together. Each one uses a different pair of decisions.</p>
       </div>
-      <div data-table="assets/tables/05-interactions.xlsx" data-columns="4"></div>
+      <div class="collapsible is-collapsed" data-collapsible>
+        <div class="collapsible-top">
+          <button type="button" class="btn btn-ghost collapsible-btn" aria-expanded="false" aria-controls="interactions-table" data-open="Click to view the full table" data-close="Close the table">Click to view the full table</button>
+        </div>
+        <div class="collapsible-body" id="interactions-table" data-table="assets/tables/05-interactions.xlsx" data-columns="4"></div>
+        <div class="collapsible-bar">
+          <button type="button" class="btn btn-ghost collapsible-btn" aria-expanded="false" aria-controls="interactions-table" data-open="Click to view the full table" data-close="Close the table">Click to view the full table</button>
+        </div>
+      </div>
     </div>
   </section>
 
