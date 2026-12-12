@@ -69,7 +69,7 @@
     var trade = [
       { measure: "Strongest indicator", result: "<strong>" + esc(hi.label) + "</strong> (" + scores[hi.id] + ")" },
       { measure: "Weakest indicator", result: "<strong>" + esc(lo.label) + "</strong> (" + scores[lo.id] + ")" },
-      { measure: "What is traded off", result: "Placeholder text. Gains in " + esc(hi.label) + " come at the expense of " + esc(lo.label) + " under this set of decisions." }
+      { measure: "What is traded off", result: "Gains in " + esc(hi.label) + " come at the expense of " + esc(lo.label) + " under this set of decisions." }
     ];
     return { scores: scores, why: why, who: who, trade: trade };
   }
