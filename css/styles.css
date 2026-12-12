@@ -406,3 +406,29 @@ td a { font-weight: 600; word-break: break-word; }
 /* The view and close buttons are filled green so they are easy to spot. */
 .collapsible .collapsible-btn { background: var(--teal); border-color: var(--teal); color: #fff; }
 .collapsible .collapsible-btn:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
+
+/* All Combinations page (combos.html). */
+.combo-controls { margin-bottom: 22px; }
+.combo-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.combo-actions .btn { padding: 9px 16px; }
+.combo-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.combo-filter { display: flex; flex-direction: column; gap: 6px; font-size: .85rem; font-weight: 700; color: var(--ink-soft); }
+.combo-filter select { font: inherit; font-weight: 500; color: var(--ink); padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+.combo-filter select:focus { outline: none; border-color: var(--teal); }
+.combo-table-wrap { max-height: 75vh; overflow: auto; }
+.combo-table { font-size: .86rem; min-width: 1500px; }
+.combo-table th { position: sticky; top: 0; z-index: 1; font-size: .7rem; vertical-align: bottom; }
+.combo-table th, .combo-table td { padding: 9px 10px; }
+.combo-table .num { text-align: right; white-space: nowrap; }
+.combo-row { cursor: pointer; }
+.combo-row:hover td, .combo-row[aria-expanded="true"] td { background: var(--teal-tint); }
+.combo-row:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.combo-table td.s-hi { color: #25774a; font-weight: 700; }
+.combo-table td.s-lo { color: #b3402f; font-weight: 700; }
+.combo-detail > td { background: #f7fafb; padding: 18px; }
+.combo-details { margin-top: 0; position: sticky; left: 18px; width: min(1100px, calc(100vw - 100px)); }
+.combo-details h3 { font-size: 1rem; margin: 0 0 10px; }
+.combo-details table { font-size: .88rem; }
+.combo-details .sub-row td { background: #f3f6f8; font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #5a6b7b; white-space: normal; width: auto; }
+.combo-details .table-wrap:hover { transform: none; }
+.combo-details .results-left td:first-child { white-space: normal; width: 55%; }

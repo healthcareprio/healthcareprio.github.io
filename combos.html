@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>All Combinations | Healthcare Prioritization Simulator</title>
+  <meta name="description" content="Every combination of the simulator's decision options, with the expected scores and explanations.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0f7f8c">
+  <link rel="canonical" href="https://healthcareprio.github.io/combos">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="css/styles.css?v=94">
+</head>
+<body data-page="combos">
+<main id="main">
+  <div class="page-head">
+    <div class="wrap">
+      <div class="crumbs">Home / All Combinations</div>
+      <h1>All decision combinations</h1>
+      <p>Every way to choose one option for each decision in the <a href="simulator.html">Simulator</a>, with the scores it would show. Click a row to see why the scores changed, who gains and who loses, and the trade-off.</p>
+    </div>
+  </div>
+
+  <section style="padding-top:36px">
+    <div class="wrap">
+      <div class="notice" id="model-status" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+      </div>
+
+      <div class="panel combo-controls">
+        <div class="panel-head">
+          <div><h2>Filter and sort</h2><small id="combo-count">Loading the model...</small></div>
+          <div class="combo-actions">
+            <button class="btn btn-ghost" id="combo-reset" type="button">Clear filters</button>
+            <button class="btn btn-ghost" id="combo-csv" type="button">Download CSV</button>
+          </div>
+        </div>
+        <div class="combo-filters" id="combo-filters"></div>
+      </div>
+
+      <div class="table-wrap combo-table-wrap">
+        <table class="combo-table">
+          <thead id="combo-head"></thead>
+          <tbody id="combo-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="js/site.js?v=24"></script>
+<script src="assets/vendor/xlsx.full.min.js"></script>
+<script src="js/model-config.js?v=3"></script>
+<script src="js/model-loader.js?v=11"></script>
+<script src="js/combos.js?v=1"></script>
+</body>
+</html>
