@@ -8,6 +8,7 @@
   var combos = [];
   var filters = {};
   var sortKey = "n";
+  var ixFilter = "";   /* "", "none", "some", or an interaction's index */
 
   function optionOf(d, id) { return d.options.filter(function (o) { return o.id === id; })[0]; }
   function indicator(id) { return MODEL.indicators.filter(function (i) { return i.id === id; })[0]; }
@@ -109,6 +110,16 @@
         "</select></label>";
     }).join("");
 
+    html += '<label class="combo-filter"><span>Interactions</span><select id="combo-ix">' +
+      '<option value="">Any</option><option value="some">At least one interaction</option><option value="none">No interactions</option>' +
+      MODEL.interactions.map(function (ix, n) {
+        var combo = ix.when.map(function (w) {
+          var d = MODEL.decisions.filter(function (x) { return x.id === w[0]; })[0];
+          return optionOf(d, w[1]).label;
+        }).join(" + ");
+        return '<option value="' + n + '">Interaction ' + (n + 1) + ": " + esc(combo) + "</option>";
+      }).join("") + "</select></label>";
+
     var sorts = [['n', "Combination number"], ["avg-desc", "Average score, highest first"], ["avg-asc", "Average score, lowest first"]];
     MODEL.indicators.forEach(function (ind) {
       sorts.push([ind.id + "-desc", ind.label + ", highest first"]);
@@ -122,6 +133,7 @@
     box.addEventListener("change", function (e) {
       var t = e.target;
       if (t.id === "combo-sort") { sortKey = t.value; }
+      else if (t.id === "combo-ix") { ixFilter = t.value; }
       else if (t.hasAttribute("data-decision")) { filters[t.getAttribute("data-decision")] = t.value; }
       renderRows();
     });
@@ -129,6 +141,7 @@
     document.getElementById("combo-reset").addEventListener("click", function () {
       filters = {};
       sortKey = "n";
+      ixFilter = "";
       Array.prototype.forEach.call(box.querySelectorAll("select"), function (s) { s.selectedIndex = 0; });
       renderRows();
     });
@@ -148,7 +161,9 @@
 
   function visible() {
     var list = combos.filter(function (c) {
-      return Object.keys(filters).every(function (k) { return !filters[k] || c.state[k] === filters[k]; });
+      var ixOk = ixFilter === "" ? true : ixFilter === "none" ? !c.fired.length : ixFilter === "some" ? c.fired.length > 0 :
+        c.fired.indexOf(+ixFilter) !== -1;
+      return ixOk && Object.keys(filters).every(function (k) { return !filters[k] || c.state[k] === filters[k]; });
     });
     if (sortKey !== "n") {
       var parts = sortKey.split("-"), dir = parts.pop() === "asc" ? 1 : -1, key = parts.join("-");
