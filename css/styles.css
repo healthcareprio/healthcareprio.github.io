@@ -382,3 +382,6 @@ td a { font-weight: 600; word-break: break-word; }
 
 /* More room between the bullets in the assumptions and limitations cards. */
 .spaced-list .card li + li { margin-top: 12px; }
+
+/* Space between the two options in the "Applies when" column of the interactions table. */
+.t-05-interactions .seg:not(:last-child) { margin-bottom: 14px; }

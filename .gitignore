@@ -26,4 +26,4 @@ node_modules/
 .~lock.*#
 
 # Sync script log
-scripts/sync-tables.log
+# scripts/sync-tables.log

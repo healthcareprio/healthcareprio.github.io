@@ -119,6 +119,19 @@
     return t;
   }
 
+  /* Interactions table: the two options in "Applies when" are shown as separate lines with space between. */
+  function formatInteractions(t) {
+    var col = t.head.map(function (h) { return h.replace(/<[^>]*>/g, "").trim().toLowerCase(); }).indexOf("applies when");
+    if (col < 0) { return t; }
+    t.rows = t.rows.map(function (row) {
+      row[col] = row[col].split(/(?:<br>\s*)+/).map(function (p) { return p.trim(); })
+        .filter(function (p) { return p !== ""; })
+        .map(function (p) { return '<div class="seg">' + p + "</div>"; }).join("");
+      return row;
+    });
+    return t;
+  }
+
   function render(el, t) {
     /* data-columns="3" shows only the first 3 columns of the file. */
     var limit = parseInt(el.getAttribute("data-columns"), 10);
@@ -127,6 +140,7 @@
     }
     var name = el.getAttribute("data-table").split("/").pop().replace(/\.xlsx$/, "");
     if (name === "04-rules") { t = formatRules(t); }
+    if (name === "05-interactions") { t = formatInteractions(t); }
     el.innerHTML = '<div class="table-wrap t-' + esc(name) + '"><table><thead><tr>' +
       t.head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" +
       t.rows.map(function (r) {
