@@ -93,18 +93,25 @@
         .map(function (p) { return '<div class="seg">' + (boldStart ? boldStart(p) : p) + "</div>"; }).join("");
     }
     var BLANK = /(?:<br>\s*){2,}/;
+    /* The bold label always sits on its own line, and the text that follows starts on the next line,
+       whether or not the Excel cell already has a line break after the label. */
+    var AFTER = "\\s*(?:<br>\\s*)*";
     var kinds = t.head.map(function (h) {
       h = h.replace(/<[^>]*>/g, "").trim().toLowerCase();
-      return h === "rule" ? "rule" : h === "who gains and who loses" ? "who" : h === "how the weight was set" ? "weight" : "";
+      return h === "rule" ? "rule" : h === "who gains and who loses" ? "who" : h === "how the weight was set" ? "weight" :
+        h.indexOf("assumption") === 0 ? "assume" : "";
     });
     t.rows = t.rows.map(function (row) {
       return row.map(function (cell, i) {
         if (kinds[i] === "rule") { return parts(cell, /<br>/); }
         if (kinds[i] === "who") {
-          return parts(cell, BLANK, function (p) { return p.replace(/^(Gains|Loses):/i, "<strong>$1:</strong>"); });
+          return parts(cell, BLANK, function (p) { return p.replace(new RegExp("^(Gains|Loses):" + AFTER, "i"), "<strong>$1:</strong><br>"); });
         }
         if (kinds[i] === "weight") {
-          return parts(cell, BLANK, function (p) { return p.replace(/^(.*?[+\-−–]\s*\d+(?:\.\d+)?:)/, "<strong>$1</strong>"); });
+          return parts(cell, BLANK, function (p) { return p.replace(new RegExp("^(.*?[+\\-\\u2212\\u2013]\\s*\\d+(?:\\.\\d+)?:)" + AFTER), "<strong>$1</strong><br>"); });
+        }
+        if (kinds[i] === "assume") {
+          return parts(cell, BLANK, function (p) { return p.replace(new RegExp("^(Assumption|Limitation):" + AFTER, "i"), "<strong>$1:</strong><br>"); });
         }
         return cell;
       });
