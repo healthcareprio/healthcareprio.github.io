@@ -403,6 +403,6 @@ td a { font-weight: 600; word-break: break-word; }
 .collapsible-top .btn { padding: 8px 16px; font-size: .9rem; border-radius: 10px; pointer-events: auto; box-shadow: 0 6px 18px rgba(11, 37, 64, .16); }
 .collapsible.is-collapsed .collapsible-top { display: none; }
 
-/* While the block is open, the close buttons are filled so they are easy to spot. */
-.collapsible:not(.is-collapsed) .collapsible-btn { background: var(--teal); border-color: var(--teal); color: #fff; }
-.collapsible:not(.is-collapsed) .collapsible-btn:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
+/* The view and close buttons are filled green so they are easy to spot. */
+.collapsible .collapsible-btn { background: var(--teal); border-color: var(--teal); color: #fff; }
+.collapsible .collapsible-btn:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
