@@ -406,3 +406,10 @@ td a { font-weight: 600; word-break: break-word; }
 /* The view and close buttons are filled green so they are easy to spot. */
 .collapsible .collapsible-btn { background: var(--teal); border-color: var(--teal); color: #fff; }
 .collapsible .collapsible-btn:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: #fff; }
+
+/* Project video section on Home: white, with a clear gray line before and after it. The lines are
+   drawn once, on the borders it shares with the neighboring white sections. */
+.band + .video-band { border-top: 0; }
+.video-band { border-bottom: 0; }
+.band:has(+ .video-band) { border-bottom-color: #c3ccd5; }
+.video-band + .band { border-top-color: #c3ccd5; }
