@@ -121,15 +121,26 @@
           <ul>
             <li>The emergency department faces patient surges during outbreaks (e.g., chickenpox, leptospirosis), fortuitous events such as typhoons, and pandemics.</li>
             <li>Hospital data systems face real cyber risks, as data breaches at hospitals have shown.</li>
-            <li>There is no binding AI-specific law in the Philippines yet. The model relies on the Data Privacy Act (RA 10173), which applies to AI systems that process personal data.</li>
+            <li>There is no binding AI-specific law in the Philippines yet. The model relies on the Data Privacy Act (RA 10173), which applies to AI systems that process personal data, and assumes that data collection, processing, and storage comply with it.</li>
+            <li>Patient demographic, clinical, and operational data entered into the system are accurate, complete, and current. For example, electronic health records, laboratory systems, and referral systems provide reliable information.</li>
+            <li>Prioritization rules are based on approved clinical guidelines, organizational policies, and evidence-based practices, and healthcare providers follow consistent assessment procedures when entering patient information.</li>
+            <li>Healthcare resources such as physicians, specialists, beds, equipment, and appointments are accurately represented in the system, and availability updates occur in a timely manner.</li>
+            <li>Clinical and administrative users are trained to use the application correctly, understand its outputs, and use professional judgment when reviewing recommendations.</li>
+            <li>The prioritization algorithm is designed to minimize bias and to treat patients consistently using predefined criteria.</li>
+            <li>The system supports prioritization and does not replace clinical decision-making, except under the Full AI Automation option, where staff do not review the AI's ranking.</li>
           </ul>
         </div>
         <div class="card">
           <h3>Limitations</h3>
           <ul>
-            <li>The model does not change scores based on patient volume. Effects are the same on a quiet day and during a surge.</li>
+            <li>The model does not change scores based on patient volume or on sudden changes in resource availability. Effects are the same on a quiet day and during a surge, and high-demand events such as pandemics and disasters may require manual override procedures.</li>
             <li>The model does not simulate actual cyber threats. Privacy effects are estimates, not measured security risks.</li>
-            <li>The model does not test compliance with any AI law, since none is in force yet. Results may change once one is passed.</li>
+            <li>The model does not simulate system outages, network failures, software defects, or compatibility problems with external healthcare systems. Delays in data synchronization could affect the accuracy of recommendations.</li>
+            <li>The model does not test compliance with any AI law, since none is in force yet. Results may change once one is passed. Automated recommendations may also not fully address the ethical considerations in healthcare allocation, so final accountability for patient care decisions remains with healthcare professionals.</li>
+            <li>Incomplete, incorrect, or outdated patient information may lead to inaccurate prioritization results, and missing clinical data can reduce the effectiveness of the prioritization.</li>
+            <li>The system may not capture all patient-specific circumstances, social determinants of health, or emerging clinical conditions. Some complex cases require clinician review beyond the algorithm's assessment.</li>
+            <li>Historical data used to train an AI model may contain biases that affect prioritization outcomes, so continuous monitoring and validation are needed to identify and reduce bias.</li>
+            <li>Clinical guidelines and prioritization criteria change over time, so the application needs periodic updates to stay aligned with current standards of care.</li>
           </ul>
         </div>
       </div>
