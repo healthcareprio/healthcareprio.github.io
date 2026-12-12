@@ -9,6 +9,8 @@
   var filters = {};
   var sortKey = "n";
   var ixFilter = "";   /* "", "none", "some", or an interaction's index */
+  var off = {};        /* decisions turned off, like the Simulator's switches: { d3: true } */
+  var MIN_ON = 2;      /* at least this many decisions must stay on */
 
   function optionOf(d, id) { return d.options.filter(function (o) { return o.id === id; })[0]; }
   function indicator(id) { return MODEL.indicators.filter(function (i) { return i.id === id; })[0]; }
@@ -34,12 +36,14 @@
     MODEL.indicators.forEach(function (i) { scores[i.id] = MODEL.baseline; });
 
     MODEL.decisions.forEach(function (d) {
+      if (!state[d.id]) { return; }   /* turned off */
       var o = optionOf(d, state[d.id]);
       Object.keys(o.effects).forEach(function (k) { scores[k] += o.effects[k]; });
     });
 
     var fired = [];
     MODEL.interactions.forEach(function (ix, n) {
+      /* A decision that is off has no option in state, so its interactions never fire. */
       var on = ix.when.every(function (c) { return state[c[0]] === c[1]; });
       if (!on) { return; }
       Object.keys(ix.effects).forEach(function (k) { scores[k] += ix.effects[k]; });
@@ -57,10 +61,10 @@
     };
   }
 
-  /* Every combination, in order: the last decision changes fastest. */
+  /* Every combination of the decisions that are on, in order: the last decision changes fastest. */
   function enumerate() {
     var list = [{}];
-    MODEL.decisions.forEach(function (d) {
+    MODEL.decisions.filter(function (d) { return !off[d.id]; }).forEach(function (d) {
       var next = [];
       list.forEach(function (s) {
         d.options.forEach(function (o) {
@@ -90,7 +94,8 @@
 
   /* The rules a combination uses, one per decision, written like the Excel tables: "D1-O2". */
   function ruleCodes(c) {
-    return MODEL.decisions.map(function (d, i) {
+    return MODEL.decisions.filter(function (d) { return c.state[d.id]; }).map(function (d) {
+      var i = MODEL.decisions.indexOf(d);
       var o = optionOf(d, c.state[d.id]);
       return { code: decisionCode(d, i) + "-O" + (d.options.indexOf(o) + 1), label: d.label + ": " + o.label };
     });
@@ -104,10 +109,14 @@
 
   function buildControls() {
     var html = MODEL.decisions.map(function (d, i) {
-      return '<label class="combo-filter"><span>' + decisionCode(d, i) + " " + esc(d.label) + '</span><select data-decision="' + esc(d.id) + '">' +
+      return '<div class="combo-filter" data-decision-box="' + esc(d.id) + '"><div class="combo-filter-head">' +
+        '<label for="combo-d-' + esc(d.id) + '">' + decisionCode(d, i) + " " + esc(d.label) + "</label>" +
+        '<label class="dec-switch"><input type="checkbox" data-toggle="' + esc(d.id) + '" checked>' +
+        '<span class="dec-switch-track" aria-hidden="true"></span><span class="dec-switch-text">On</span></label></div>' +
+        '<select id="combo-d-' + esc(d.id) + '" data-decision="' + esc(d.id) + '">' +
         '<option value="">Any option</option>' +
         d.options.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.label) + "</option>"; }).join("") +
-        "</select></label>";
+        "</select></div>";
     }).join("");
 
     html += '<label class="combo-filter"><span>Interactions</span><select id="combo-ix">' +
@@ -135,6 +144,11 @@
       if (t.id === "combo-sort") { sortKey = t.value; }
       else if (t.id === "combo-ix") { ixFilter = t.value; }
       else if (t.hasAttribute("data-decision")) { filters[t.getAttribute("data-decision")] = t.value; }
+      else if (t.hasAttribute("data-toggle")) {
+        off[t.getAttribute("data-toggle")] = !t.checked;
+        rebuild();
+        return;
+      }
       renderRows();
     });
 
@@ -142,11 +156,46 @@
       filters = {};
       sortKey = "n";
       ixFilter = "";
+      off = {};
       Array.prototype.forEach.call(box.querySelectorAll("select"), function (s) { s.selectedIndex = 0; });
-      renderRows();
+      rebuild();
     });
     document.getElementById("combo-csv").addEventListener("click", downloadCsv);
   }
+
+  /* Shows each decision filter as on or off, locks the last MIN_ON switches, and disables
+     the interactions that cannot fire because one of their decisions is off. */
+  function updateSwitches() {
+    var onCount = MODEL.decisions.filter(function (d) { return !off[d.id]; }).length;
+    var locked = onCount <= MIN_ON;
+    MODEL.decisions.forEach(function (d) {
+      var box = document.querySelector('[data-decision-box="' + d.id + '"]');
+      var input = box.querySelector("input[data-toggle]");
+      var isOff = !!off[d.id];
+      box.classList.toggle("is-off", isOff);
+      box.querySelector("select").disabled = isOff;
+      input.checked = !isOff;
+      input.disabled = !isOff && locked;
+      input.setAttribute("aria-label", (isOff ? "Turn on " : "Turn off ") + d.label);
+      input.parentNode.title = input.disabled ? "At least " + MIN_ON + " decisions must stay on." : "";
+      box.querySelector(".dec-switch-text").textContent = isOff ? "Off" : "On";
+    });
+    var ixSel = document.getElementById("combo-ix");
+    MODEL.interactions.forEach(function (ix, n) {
+      var opt = ixSel.querySelector('option[value="' + n + '"]');
+      opt.disabled = ix.when.some(function (w) { return off[w[0]]; });
+      if (opt.disabled && ixFilter === String(n)) { ixFilter = ""; ixSel.value = ""; }
+    });
+  }
+
+  /* Recomputes the list after a decision is turned on or off. */
+  function rebuild() {
+    combos = enumerate();
+    updateSwitches();
+    renderRows();
+  }
+
+  function onCount() { return MODEL.decisions.filter(function (d) { return !off[d.id]; }).length; }
 
   /* ---- Table ---- */
 
@@ -163,7 +212,7 @@
     var list = combos.filter(function (c) {
       var ixOk = ixFilter === "" ? true : ixFilter === "none" ? !c.fired.length : ixFilter === "some" ? c.fired.length > 0 :
         c.fired.indexOf(+ixFilter) !== -1;
-      return ixOk && Object.keys(filters).every(function (k) { return !filters[k] || c.state[k] === filters[k]; });
+      return ixOk && Object.keys(filters).every(function (k) { return !filters[k] || off[k] || c.state[k] === filters[k]; });
     });
     if (sortKey !== "n") {
       var parts = sortKey.split("-"), dir = parts.pop() === "asc" ? 1 : -1, key = parts.join("-");
@@ -177,11 +226,14 @@
 
   function renderRows() {
     var list = visible();
-    document.getElementById("combo-count").textContent = "Showing " + list.length + " of " + combos.length +
-      " combinations. Click a row for the details.";
+    var on = onCount();
+    document.getElementById("combo-count").textContent = "Showing " + list.length + " of " + combos.length + " combinations" +
+      (on < MODEL.decisions.length ? ", with " + on + " of " + MODEL.decisions.length + " decisions on" : "") + ". Click a row for the details.";
     document.getElementById("combo-body").innerHTML = list.map(function (c) {
       return '<tr class="combo-row" data-n="' + c.n + '" tabindex="0" aria-expanded="false"><td class="num"><b>' + c.n + "</b></td>" +
-        MODEL.decisions.map(function (d) { return "<td>" + esc(optionOf(d, c.state[d.id]).label) + "</td>"; }).join("") +
+        MODEL.decisions.map(function (d) {
+          return "<td>" + (c.state[d.id] ? esc(optionOf(d, c.state[d.id]).label) : '<span class="combo-none">Off</span>') + "</td>";
+        }).join("") +
         MODEL.indicators.map(function (ind) {
           var s = c.scores[ind.id];
           return '<td class="num ' + scoreClass(s) + '">' + s + "</td>";
@@ -206,6 +258,10 @@
   function details(c) {
     var why = [{ section: "Rules" }], who = [];
     MODEL.decisions.forEach(function (d) {
+      if (!c.state[d.id]) {
+        why.push({ cause: esc(d.label) + ' ➜ <span class="off-note">Turned off</span>', result: '<span class="off-note">Not included in the scores.</span>' });
+        return;
+      }
       var o = optionOf(d, c.state[d.id]);
       why.push({ cause: esc(d.label) + " ➜ " + esc(o.label), result: effectText(o.effects) });
       who.push({ decision: esc(d.label), text: whoText(o.who) });
@@ -256,7 +312,7 @@
       ["Average", "Strongest indicator", "Weakest indicator", "What is traded off", "Rules", "Interactions"]);
     var rows = visible().map(function (c) {
       return [c.n].concat(
-        MODEL.decisions.map(function (d) { return optionOf(d, c.state[d.id]).label; }),
+        MODEL.decisions.map(function (d) { return c.state[d.id] ? optionOf(d, c.state[d.id]).label : "Off"; }),
         MODEL.indicators.map(function (i) { return c.scores[i.id]; }),
         [c.avg, c.hi.label + " (" + c.scores[c.hi.id] + ")", c.lo.label + " (" + c.scores[c.lo.id] + ")", tradeSentence(c),
           ruleCodes(c).map(function (r) { return r.code; }).join("; "),
@@ -293,6 +349,7 @@
     showStatus(result);
     combos = enumerate();
     buildControls();
+    updateSwitches();
     renderHead();
     renderRows();
 

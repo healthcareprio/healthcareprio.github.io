@@ -453,3 +453,9 @@ td a { font-weight: 600; word-break: break-word; }
 .decision.is-off .opt input { cursor: not-allowed; }
 .decision.is-off .opt:hover label { border-color: var(--line); }
 .off-note { color: var(--muted); font-style: italic; font-weight: 500; }
+
+/* All Combinations page: the on/off switch on each decision filter. */
+.combo-filter-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.combo-filter.is-off .combo-filter-head > label:first-child { color: var(--muted); font-weight: 500; }
+.combo-filter.is-off select { opacity: .45; cursor: not-allowed; }
+.combo-filter { justify-content: space-between; }
