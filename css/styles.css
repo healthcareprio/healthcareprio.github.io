@@ -402,11 +402,3 @@ td a { font-weight: 600; word-break: break-word; }
 .collapsible-top { display: flex; justify-content: flex-end; margin-bottom: 8px; position: sticky; top: 78px; z-index: 5; pointer-events: none; }
 .collapsible-top .btn { padding: 8px 16px; font-size: .9rem; border-radius: 10px; pointer-events: auto; box-shadow: 0 6px 18px rgba(11, 37, 64, .16); }
 .collapsible.is-collapsed .collapsible-top { display: none; }
-
-/* While the rules table is open, its column headings stay in view under the collapse button.
-   "overflow-x: clip" keeps the rounded corners without making the box a scroll container, which
-   would stop the headings from sticking. On phones the table scrolls sideways instead. */
-@media (min-width: 761px) {
-  .collapsible:not(.is-collapsed) .table-wrap { overflow-x: clip; }
-  .collapsible:not(.is-collapsed) .t-04-rules thead th { position: sticky; top: 124px; z-index: 3; box-shadow: 0 1px 0 var(--line); }
-}
