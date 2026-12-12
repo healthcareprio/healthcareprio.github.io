@@ -87,6 +87,18 @@
 
   function decisionCode(d, i) { return /^D\d+$/i.test(d.id) ? d.id.toUpperCase() : "D" + (i + 1); }
 
+  /* The rules a combination uses, one per decision, written like the Excel tables: "D1-O2". */
+  function ruleCodes(c) {
+    return MODEL.decisions.map(function (d, i) {
+      var o = optionOf(d, c.state[d.id]);
+      return { code: decisionCode(d, i) + "-O" + (d.options.indexOf(o) + 1), label: d.label + ": " + o.label };
+    });
+  }
+
+  function interactionNames(c) {
+    return c.fired.map(function (n) { return "Interaction " + (n + 1); });
+  }
+
   /* ---- Controls ---- */
 
   function buildControls() {
@@ -125,13 +137,13 @@
 
   /* ---- Table ---- */
 
-  function colCount() { return 1 + MODEL.decisions.length + MODEL.indicators.length + 3; }
+  function colCount() { return 1 + MODEL.decisions.length + MODEL.indicators.length + 5; }
 
   function renderHead() {
     document.getElementById("combo-head").innerHTML = "<tr><th>#</th>" +
       MODEL.decisions.map(function (d, i) { return '<th title="' + esc(d.label) + '">' + decisionCode(d, i) + "<br>" + esc(d.label) + "</th>"; }).join("") +
       MODEL.indicators.map(function (ind) { return '<th class="num">' + esc(ind.label) + "</th>"; }).join("") +
-      '<th class="num">Average</th><th>Strongest</th><th>Weakest</th></tr>';
+      '<th class="num">Average</th><th>Strongest</th><th>Weakest</th><th>Rules</th><th>Interactions</th></tr>';
   }
 
   function visible() {
@@ -161,7 +173,9 @@
         }).join("") +
         '<td class="num">' + c.avg + "</td>" +
         "<td>" + esc(c.hi.label) + " (" + c.scores[c.hi.id] + ")</td>" +
-        "<td>" + esc(c.lo.label) + " (" + c.scores[c.lo.id] + ")</td></tr>";
+        "<td>" + esc(c.lo.label) + " (" + c.scores[c.lo.id] + ")</td>" +
+        '<td class="combo-list">' + ruleCodes(c).map(function (r) { return '<span title="' + esc(r.label) + '">' + r.code + "</span>"; }).join("") + "</td>" +
+        '<td class="combo-list">' + (c.fired.length ? interactionNames(c).map(function (x) { return "<span>" + x + "</span>"; }).join("") : '<span class="combo-none">None</span>') + "</td></tr>";
     }).join("") || '<tr><td colspan="' + colCount() + '">No combination matches these filters.</td></tr>';
   }
 
@@ -224,13 +238,14 @@
 
   function downloadCsv() {
     var head = ["#"].concat(MODEL.decisions.map(function (d) { return d.label; }), MODEL.indicators.map(function (i) { return i.label; }),
-      ["Average", "Strongest indicator", "Weakest indicator", "What is traded off", "Interactions"]);
+      ["Average", "Strongest indicator", "Weakest indicator", "What is traded off", "Rules", "Interactions"]);
     var rows = visible().map(function (c) {
       return [c.n].concat(
         MODEL.decisions.map(function (d) { return optionOf(d, c.state[d.id]).label; }),
         MODEL.indicators.map(function (i) { return c.scores[i.id]; }),
         [c.avg, c.hi.label + " (" + c.scores[c.hi.id] + ")", c.lo.label + " (" + c.scores[c.lo.id] + ")", tradeSentence(c),
-          c.fired.map(function (n) { return "Interaction " + (n + 1); }).join("; ")]);
+          ruleCodes(c).map(function (r) { return r.code; }).join("; "),
+          c.fired.length ? interactionNames(c).join("; ") : "None"]);
     });
     var csv = "﻿" + [head].concat(rows).map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
     var a = document.createElement("a");

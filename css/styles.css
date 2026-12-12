@@ -432,3 +432,5 @@ td a { font-weight: 600; word-break: break-word; }
 .combo-details .sub-row td { background: #f3f6f8; font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: #5a6b7b; white-space: normal; width: auto; }
 .combo-details .table-wrap:hover { transform: none; }
 .combo-details .results-left td:first-child { white-space: normal; width: 55%; }
+.combo-table td.combo-list span { display: block; white-space: nowrap; }
+.combo-table .combo-none { color: var(--muted); }
