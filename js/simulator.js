@@ -5,6 +5,8 @@
 
 (function () {
   var state = {};
+  var off = {};        /* decisions the user has turned off: { d3: true } */
+  var MIN_ON = 2;      /* at least this many decisions must stay on */
   var prev = null;
   var CIRC = 2 * Math.PI * 40;
 
@@ -14,6 +16,7 @@
 
   function reset() {
     MODEL.decisions.forEach(function (d) { state[d.id] = d.options[0].id; });
+    off = {};
     prev = null;
   }
 
@@ -39,6 +42,10 @@
     MODEL.indicators.forEach(function (i) { scores[i.id] = MODEL.baseline; });
 
     MODEL.decisions.forEach(function (d) {
+      if (off[d.id]) {
+        why.push({ cause: esc(d.label) + ' ➜ <span class="off-note">Turned off</span>', result: '<span class="off-note">Not included in the scores.</span>' });
+        return;
+      }
       var o = optionOf(d, state[d.id]);
       Object.keys(o.effects).forEach(function (k) { scores[k] += o.effects[k]; });
       why.push({ cause: esc(d.label) + " ➜ " + esc(o.label), result: effectText(o.effects) });
@@ -47,7 +54,8 @@
 
     var fired = [];
     MODEL.interactions.forEach(function (ix, n) {
-      var on = ix.when.every(function (c) { return state[c[0]] === c[1]; });
+      /* An interaction needs both of its decisions to be on. */
+      var on = ix.when.every(function (c) { return !off[c[0]] && state[c[0]] === c[1]; });
       if (!on) { return; }
       Object.keys(ix.effects).forEach(function (k) { scores[k] += ix.effects[k]; });
       var combo = ix.when.map(function (c) {
@@ -90,7 +98,9 @@
           (state[d.id] === o.id ? " checked" : "") + '><label for="' + id + '"><div><b>' + esc(o.label) +
           "</b><span>" + esc(o.blurb) + "</span></div></label></div>";
       }).join("");
-      return '<fieldset class="decision"><legend>' + esc(d.label) + '</legend>' + (d.hint ? '<p class="hint">' + esc(d.hint) + "</p>" : "") +
+      return '<fieldset class="decision" data-decision="' + d.id + '"><legend><span>' + esc(d.label) + "</span>" +
+        '<label class="dec-switch"><input type="checkbox" data-toggle="' + d.id + '" checked>' +
+        '<span class="dec-switch-track" aria-hidden="true"></span><span class="dec-switch-text">On</span></label></legend>' + (d.hint ? '<p class="hint">' + esc(d.hint) + "</p>" : "") +
         '<div class="options">' + opts + "</div></fieldset>";
     }).join("");
   }
@@ -106,6 +116,30 @@
         "<b>" + esc(i.label) + '</b><span class="delta" id="d-' + i.id + '" aria-live="polite"></span>' +
         '<span class="tag ' + cat.cls + '"' + (cat.bg ? ' style="background:' + cat.bg + ";color:" + cat.fg + '"' : "") + ">" + esc(cat.label.split(" and ")[0]) + "</span></div>";
     }).join("");
+  }
+
+  /* Shows each decision as on or off, and locks the switches when only MIN_ON decisions are on. */
+  function updateSwitches() {
+    var onCount = MODEL.decisions.filter(function (d) { return !off[d.id]; }).length;
+    var locked = onCount <= MIN_ON;
+    MODEL.decisions.forEach(function (d) {
+      var box = document.querySelector('.decision[data-decision="' + d.id + '"]');
+      var input = box.querySelector("input[data-toggle]");
+      var isOff = !!off[d.id];
+      box.disabled = isOff;
+      box.classList.toggle("is-off", isOff);
+      input.checked = !isOff;
+      input.disabled = !isOff && locked;
+      input.setAttribute("aria-label", (isOff ? "Turn on " : "Turn off ") + d.label);
+      input.parentNode.title = input.disabled ? "At least " + MIN_ON + " decisions must stay on." : "";
+      box.querySelector(".dec-switch-text").textContent = isOff ? "Off" : "On";
+    });
+    var note = document.getElementById("decisions-note");
+    if (note) {
+      note.textContent = onCount === MODEL.decisions.length ?
+        "Choose one option for each of the " + onCount + " decisions. Use the switches to leave a decision out." :
+        onCount + " of " + MODEL.decisions.length + " decisions are on." + (locked ? " At least " + MIN_ON + " must stay on." : "");
+    }
   }
 
   function render() {
@@ -165,14 +199,20 @@
     showCounts();
     reset();
     buildDecisions();
+    updateSwitches();
     buildGauges();
     render();
 
     document.getElementById("decisions").addEventListener("change", function (e) {
       if (e.target.type === "radio") { state[e.target.name] = e.target.value; render(); }
+      if (e.target.hasAttribute("data-toggle")) {
+        off[e.target.getAttribute("data-toggle")] = !e.target.checked;
+        updateSwitches();
+        render();
+      }
     });
     document.getElementById("reset").addEventListener("click", function () {
-      reset(); buildDecisions(); render();
+      reset(); buildDecisions(); updateSwitches(); render();
     });
   }
 

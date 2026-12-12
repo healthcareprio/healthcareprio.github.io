@@ -434,3 +434,22 @@ td a { font-weight: 600; word-break: break-word; }
 .combo-details .results-left td:first-child { white-space: normal; width: 55%; }
 .combo-table td.combo-list span { display: block; white-space: nowrap; }
 .combo-table .combo-none { color: var(--muted); }
+
+/* Simulator: the on/off switch on each decision. */
+.decision legend { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.dec-switch { position: relative; display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 700; color: var(--teal-dark); cursor: pointer; flex: none; }
+.dec-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.dec-switch-track { width: 36px; height: 20px; border-radius: 999px; background: var(--teal); position: relative; transition: background .15s; }
+.dec-switch-track::after { content: ""; position: absolute; top: 2px; left: 18px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(11, 37, 64, .25); transition: left .15s; }
+.dec-switch-text { min-width: 1.8em; }
+.dec-switch input:not(:checked) ~ .dec-switch-track { background: #b8c7d3; }
+.dec-switch input:not(:checked) ~ .dec-switch-track::after { left: 2px; }
+.dec-switch input:not(:checked) ~ .dec-switch-text { color: var(--muted); }
+.dec-switch input:focus-visible ~ .dec-switch-track { outline: 3px solid #7cc7cf; outline-offset: 2px; }
+.dec-switch input:disabled ~ .dec-switch-track, .dec-switch input:disabled ~ .dec-switch-text { opacity: .45; }
+.dec-switch:has(input:disabled) { cursor: not-allowed; }
+.decision.is-off legend > span:first-child { color: var(--muted); }
+.decision.is-off .hint, .decision.is-off .options { opacity: .4; }
+.decision.is-off .opt input { cursor: not-allowed; }
+.decision.is-off .opt:hover label { border-color: var(--line); }
+.off-note { color: var(--muted); font-style: italic; font-weight: 500; }
