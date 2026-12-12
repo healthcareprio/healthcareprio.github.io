@@ -379,3 +379,6 @@ td a { font-weight: 600; word-break: break-word; }
 .back-top { margin: 14px 0 0; text-align: right; font-weight: 600; }
 .back-top a { color: var(--teal-dark, #0f6b66); text-decoration: none; }
 .back-top a:hover { text-decoration: underline; }
+
+/* More room between the bullets in the assumptions and limitations cards. */
+.spaced-list .card li + li { margin-top: 12px; }
