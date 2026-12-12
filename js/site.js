@@ -75,4 +75,16 @@ function esc(s) {
     var open = nav.classList.toggle("open");
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
   });
+
+  /* Long sections can be collapsed: a preview shows while closed, and the button opens or closes it. */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-collapsible]"), function (box) {
+    var btn = box.querySelector(".collapsible-btn");
+    var body = box.querySelector(".collapsible-body");
+    btn.addEventListener("click", function () {
+      var closed = box.classList.toggle("is-collapsed");
+      btn.setAttribute("aria-expanded", closed ? "false" : "true");
+      btn.textContent = closed ? btn.getAttribute("data-open") : btn.getAttribute("data-close");
+      if (closed) { body.scrollIntoView({ block: "start" }); }
+    });
+  });
 })();
