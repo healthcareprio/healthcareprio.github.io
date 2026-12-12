@@ -393,5 +393,6 @@ td a { font-weight: 600; word-break: break-word; }
 @media (max-width: 760px) { .collapsible.is-collapsed .collapsible-body { max-height: 240px; } }
 
 /* The top button only shows while the block is open, so it can be closed from the top. */
-.collapsible-top { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.collapsible-top { display: flex; justify-content: flex-end; margin-bottom: 12px; position: sticky; top: 84px; z-index: 5; pointer-events: none; }
+.collapsible-top .btn { pointer-events: auto; box-shadow: 0 6px 18px rgba(11, 37, 64, .16); }
 .collapsible.is-collapsed .collapsible-top { display: none; }
