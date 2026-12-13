@@ -13,6 +13,7 @@ This is the final project for IS 201 Computer Ethics. It is a four-page website 
 | How the Model Works | `how-it-works.html` | Diagram, rules, interactions, assumptions, and limitations                       |
 | References          | `references.html`   | Sources, declaration of AI use, and who did what                                 |
 | Notes               | `notes.html`        | A draft proposal for the team. It is not in the navbar and is served at `/notes` |
+| All Combinations    | `combos.html`       | Every combination of decision options with its scores and explanations. It is not in the navbar and is served at `/combos` |
 
 ## Technology choices
 
