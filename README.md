@@ -4,6 +4,8 @@ Live site: [healthcareprio.github.io](https://healthcareprio.github.io/)
 
 This is the final project for IS 201 Computer Ethics. It is a four-page website where visitors change decisions about prioritizing patients in a public hospital. A rule-based model then shows the consequences for equity, governance, and sustainability.
 
+![alt text](./assets/images/github-repo-image.png)
+
 ## Pages
 
 | Page                | File                | Purpose                                                                          |
