@@ -13,9 +13,9 @@ var SITE = {
 var TEAM = [
   "Karol Anne F. Panaligan",
   "Mickole S. Malgapo",
-  "Marianne Sabio",
-  "Don Pancho",
-  "Jose Eden"
+  "Marianne B. Sabio",
+  "Don Christopher R. Pancho",
+  "Jose Manuelito L. Eden"
 ];
 
 var NAV = [
