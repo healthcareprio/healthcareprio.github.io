@@ -59,6 +59,25 @@ Live site: [healthcareprio.github.io](https://healthcareprio.github.io/)
 
 > **Note:** The tables are loaded from the files in `assets/tables/`. Browsers block this when `index.html` is opened directly from disk, so the pages show an error message in place of the tables. Always use a local server.
 
+## Project structure
+
+| Path                                                                   | Purpose                                                |
+| ---------------------------------------------------------------------- | ------------------------------------------------------ |
+| `index.html`, `simulator.html`, `how-it-works.html`, `references.html` | The four pages                                         |
+| `css/styles.css`                                                       | Design tokens and styles                               |
+| `js/site.js`                                                           | Navbar, footer, and team data                          |
+| `js/model-config.js`                                                   | A demo model used until the Excel tables are filled in |
+| `js/model-loader.js`                                                   | Builds the simulator model from the Excel tables       |
+| `js/simulator.js`                                                      | Simulator interface and calculation engine             |
+| `js/tables.js`                                                         | Loads the Excel tables and renders them as HTML        |
+| `assets/tables/`                                                       | Excel source for every table                           |
+| `scripts/`                                                             | Scripts that sync the Excel tables from the shared Drive |
+| `assets/vendor/`                                                       | SheetJS library that reads the Excel files             |
+| `docs/images/`                                                         | Screenshots used in this README                        |
+| `assets/diagrams/`                                                     | Diagram sources (`.drawio`) and exports (`.svg`)       |
+| `assets/images/`                                                       | Photos                                                 |
+| `PROMPT.md`                                                            | The prompt used to generate this site                  |
+
 ## Deploy to GitHub Pages
 
 The site is deployed from the `healthcareprio` GitHub organization. To create the organization and move the repository into it, see [Set up the GitHub organization](#set-up-the-github-organization).
@@ -380,25 +399,6 @@ Times are in Singapore time. If the computer's time zone or daylight saving time
 | `Skipped <file>: ... being used by another process`         | The file is open in Excel                      | Close it. The next run copies it                                      |
 | Old content came back after a sync                          | The Drive copy was older than the repo copy    | Restore with `git checkout -- assets/tables/<file>`, then fix the Drive copy |
 | Nothing happens at 9:00 AM or 3:00 PM                       | The computer was off or signed out             | Sign in. The missed run starts by itself. Check the log               |
-
-## Project structure
-
-| Path                                                                   | Purpose                                                |
-| ---------------------------------------------------------------------- | ------------------------------------------------------ |
-| `index.html`, `simulator.html`, `how-it-works.html`, `references.html` | The four pages                                         |
-| `css/styles.css`                                                       | Design tokens and styles                               |
-| `js/site.js`                                                           | Navbar, footer, and team data                          |
-| `js/model-config.js`                                                   | A demo model used until the Excel tables are filled in |
-| `js/model-loader.js`                                                   | Builds the simulator model from the Excel tables       |
-| `js/simulator.js`                                                      | Simulator interface and calculation engine             |
-| `js/tables.js`                                                         | Loads the Excel tables and renders them as HTML        |
-| `assets/tables/`                                                       | Excel source for every table                           |
-| `scripts/`                                                             | Scripts that sync the Excel tables from the shared Drive |
-| `assets/vendor/`                                                       | SheetJS library that reads the Excel files             |
-| `docs/images/`                                                         | Screenshots used in this README                        |
-| `assets/diagrams/`                                                     | Diagram sources (`.drawio`) and exports (`.svg`)       |
-| `assets/images/`                                                       | Photos                                                 |
-| `PROMPT.md`                                                            | The prompt used to generate this site                  |
 
 ## Disclaimer
 
